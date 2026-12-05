@@ -558,11 +558,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795442153,
-        "narHash": "sha256-L0igcfHMkupEpZntsOCNiaU7T9PndUinIozF/iXAW0s=",
+        "lastModified": 1796481090,
+        "narHash": "sha256-PyoAQUi/75625mgdQfHZHPCEAgzGkFSMDExrm6/IX3c=",
         "owner": "yasunori0418",
         "repo": "outturn",
-        "rev": "f63de702a29d576cde7101fe5d8e3e268934e119",
+        "rev": "845457d505ec8b9183955d143d44f2e4ec7dfe47",
         "type": "github"
       },
       "original": {

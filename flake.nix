@@ -118,7 +118,7 @@
             pname = "layat";
             inherit version;
             src = goSrc;
-            vendorHash = "sha256-dtgRzc8WW5YcDxv4H0zWNLPQLO3N19A84ISpDFROnlY=";
+            vendorHash = "sha256-zAoKWqzdEsveA6Pi2OFPHFz0a+ItDMS+V0FCFmBgJQA=";
             doCheck = true;
             env.GOTOOLCHAIN = "local";
             # VERSION の値を main.version へ埋め込む。素の go build では "dev" のまま。
