@@ -24,7 +24,6 @@ generated:
 <project>/
 ├── flake.nix              # outputs を定義（packages.layat / lib / templates / modules）
 ├── .tack/                 # 依存の宣言（pins.toml）・lock（pins.lock.json）・tack が生成する resolver
-├── dev/                   # 開発環境の出力（flake-module.nix）と docs 検証の道具
 ├── lib/                   # 純データ生成（nixpkgs.lib のみ依存）
 ├── cmd/layat/              # layat CLI のエントリポイント（packages.layat）
 ├── internal/              # 配置・diff・保守的 stale 除去の純ロジック（Go ライブラリ）
