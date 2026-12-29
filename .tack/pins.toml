@@ -1,5 +1,5 @@
 [inputs.nixpkgs]
-url = "github:NixOS/nixpkgs/nixos-unstable"
+url = "github:NixOS/nixpkgs/nixpkgs-unstable"
 
 # nix-unit の flake-parts モジュールは nixpkgs-lib の follows を要求する。
 [inputs.flake-parts]

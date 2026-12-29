@@ -7,7 +7,7 @@
     "namaka": "github:nix-community/namaka",
     "nix-darwin": "github:nix-darwin/nix-darwin",
     "nix-unit": "github:nix-community/nix-unit",
-    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
     "nur": "github:yasunori0418/nur-packages",
     "outturn": "github:yasunori0418/outturn",
     "treefmt-nix": "github:numtide/treefmt-nix"
@@ -83,9 +83,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "08188e72276848880a783b2a36619fe3766f3173",
-    "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
-    "lastModified": 1798271609,
+    "rev": "dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0",
+    "narHash": "sha256-Xzd94Vb2UCVgPn2bCJ3LAsga+oRiIb8/d8sUdNqcZNY=",
+    "lastModified": 1798263493,
     "public": true
   },
   "nur": {
