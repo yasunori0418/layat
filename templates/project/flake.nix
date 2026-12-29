@@ -24,11 +24,10 @@
       ...
     }:
     let
-      # Helper to expand the same config over 4 systems (flake-parts is overkill for a starter, so unused).
+      # Helper to expand the same config over 3 systems (flake-parts is overkill for a starter, so unused).
       forAllSystems = nixpkgs.lib.genAttrs [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
     in
