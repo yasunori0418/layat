@@ -14,7 +14,7 @@ satisfies:
   - "QA-d028e302-8262-428c-9030-98d46b4b0cd3"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T18:25:09+09:00"
+  at: "2026-12-29T19:06:49+09:00"
 ---
 # CI パイプライン（flake check の os×system マトリクスと E2E ジョブ）
 
@@ -46,8 +46,8 @@ Job Summary への出力はそのついでの表示手段で、サイズ上限�
 退避する。
 
 マトリクスは `ubuntu-latest`=x86_64-linux / `ubuntu-24.04-arm`=aarch64-linux /
-`macos-latest`=aarch64-darwin の 3 環境。x86_64-darwin は GitHub ホストの標準ランナーが
-乏しいため CI 対象外で、`perSystem` の 4 system 定義は残したまま検証対象を 3 環境に絞る。
+`macos-latest`=aarch64-darwin の 3 環境で、
+`flake.nix` の `systems` が定義する 3 つの system と一致する。
 
 `checks.nix-unit` は sandbox の中で flake を評価し直す。flake の inputs が無く依存を
 `--override-input` で渡せないため、この check だけネットワークを許可し、tack が pin を取得する。
@@ -137,5 +137,5 @@ E2E をコンテナで回す案（`pkgs.dockerTools` によるテストイメー
 [CI の nix は install-nix-action で入れ、setup-nix composite action にまとめる](../adr/ci-nix-via-install-nix-action-and-setup-nix.md)、[CI の外部 action は actions.lock で固定し、uses には semver タグを書く](../adr/ci-actions-pinned-by-actions-lock.md)、[開発環境と CI シェルを dev/flake-module.nix に置き、partition で分ける](../adr/dev-environment-in-flake-partition.md)、
 [flake の依存を tack で固定し、flake の inputs を持たない](../adr/flake-dependencies-pinned-with-tack.md)、
 [テストを sandbox 可否で flake check と E2E に分ける](../adr/test-strategy-layers.md)、[キャッシュは 3 system の matrix ビルドで投入する](../adr/ci-cache-via-matrix-build.md)、
-[flake check を 3 環境の os×system matrix で回す](../adr/flake-check-os-system-matrix.md)、[テスト系の CI を pull_request と workflow_dispatch で起動する](../adr/ci-triggers-pull-request-and-dispatch.md)、
+[対応する system を 3 つにし、flake check をその全てで回す](../adr/flake-check-on-all-supported-systems.md)、[テスト系の CI を pull_request と workflow_dispatch で起動する](../adr/ci-triggers-pull-request-and-dispatch.md)、
 [変更検出で nix を回さない PR の必須の確認を skip で通す](../adr/change-detection-gates-ci-jobs.md)、[Go の静的解析を CGO_ENABLED=0 で行う](../adr/go-checks-without-cgo.md)。
