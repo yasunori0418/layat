@@ -3,7 +3,7 @@ id: "ADR-bff01b65-ddb8-46ce-8ffe-ed33ad354511"
 type: adr
 name: "main へのマージにテストの成功を必須にする"
 section: ci-release-docs
-status: stable
+status: deprecated
 origin: "ADR-0030 §1a（main の ruleset で required status check を課す）を書き直した"
 justifies:
   - "INF-8b97573f-d4d6-4abf-85e2-d859afbd96c6"
@@ -13,7 +13,11 @@ generated:
 ---
 # main へのマージにテストの成功を必須にする
 
-- ステータス: stable
+> **廃止（2026-12-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体（必須の check から macOS の flake check を外した） → [main へのマージに macOS を除くテストの成功を必須にする](non-macos-tests-required-for-merge.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-03
 - 起点: ADR-0030 §1a（main の ruleset で required status check を課す）を書き直した
 

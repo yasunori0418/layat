@@ -308,6 +308,7 @@
 * [既存 flake への組込手順を docs に置く](./existing-flake-integration-docs.md) - layat は、プロジェクトに組み込んで repo 内へ配置する使い方を中心に据えている。導入の手段は`layat init` だが、これは `nix flake init -t` のラッパーで、既存のファイルを上書きしない。既に`flake.nix` がある repo へ後から組み込む方法は、`init` では賄えない。 (stable)
 * [flake check を 3 環境の os×system matrix で回す](./flake-check-os-system-matrix.md) - lib のテストと engine の Go の静的解析は `nix flake check` に集約してある。flake の `perSystem` は4 つの system を定義しているが、CI のランナーで用意できる環境は限られる。どの system の上でflake check を実行するかを決める必要がある。 (stable)
 * [main への直接 push を ruleset で禁じる](./no-direct-push-to-main.md) - layat は main へ直接コミットせず、ブランチを切って PR 経由でマージする運用を取っている。[main へのマージにテストの成功を必須にする](tests-required-for-merge.md)。しかし、PR を通らない直接の push には、この条件が掛からない。 (stable)
+* [main へのマージに macOS を除くテストの成功を必須にする](./non-macos-tests-required-for-merge.md) - main の ruleset で e2e と Linux 2 環境の flake check を必須にし、macOS の flake check は PR ごとに実行するが必須にしない (stable)
 * [project template の .gitignore 手順をコード近くのコメントで示す](./project-template-gitignore-guide-in-comments.md) - project mode の配置物はリポジトリに含めない一時的なもので、利用者はその target を `.gitignore` に載せる必要がある。登録は一度きりの手作業で、`layat gitignore <name>` がその行を出す。project templateのどこでこの手順を伝えるかは決まっていなかった。 (stable)
 * [リファレンスをビルド時に生成する](./reference-generated-at-build-time.md) - ドキュメントサイトには、手書きの usage ガイドのほかに API リファレンスを載せる（[ドキュメントサイトのソースを同じリポジトリの site/ に置く](docs-site-in-same-repository.md)）。リファレンスの出どころは Nix の `lib/` と Go のソースの2 つである。これをソースからどう作り、生成物をどう扱うかが決まっていなかった。 (stable)
 * [VERSION の変更をきっかけに release を自動で作る](./release-on-version-change.md) - [VERSION ファイルをバージョンの一次情報にする](version-file-single-source.md)。バージョンを上げる変更は PR で main へ入る（[bump-version.yml でバージョンを上げるコミットを push する](bump-version-workflow.md)）。タグと GitHub Release をいつ、どうやって作るかを決める必要がある。 (stable)
@@ -315,7 +316,6 @@
 * [templates と layat init は固定 ref で導入する](./templates-and-init-fixed-ref.md) - 新しいプロジェクトや dotfiles で layat を使い始めるには、input の追加・manifest の公開・devShell の配線を備えた starter の flake が要る。layat は「設定を生成しない」ことを方針にしており、layat 自身がファイルを書き出すとこの方針を損なう。 (stable)
 * [template に置く動く example を 1 config に絞る](./templates-minimal-example-with-comments.md) - `layat init <template>` は `nix flake init -t` の薄いラッパーで、`templates/standalone` と`templates/project` を展開する。template に動く例をいくつ置くか、`subpath`・`method = "copy"`・`mkOutOfStoreSymlink`・複数 entry といった書き方のバリエーションをどう見せるかは決まっていなかった。 (stable)
 * [template に .envrc を同梱しない](./templates-without-envrc.md) - project template の devShell は、direnv から読み込むとシェルに入る手間が省ける。direnv を使うための`.envrc` を template に入れるかどうかは決まっていなかった。 (stable)
-* [main へのマージにテストの成功を必須にする](./tests-required-for-merge.md) - PR では flake check の matrix と E2E が実行される。しかしそれだけでは、テストが失敗していても main へマージできてしまう。「PR 経由でマージし、テストを通す」という運用ルールは、技術的には担保されていなかった。 (stable)
 * [VERSION ファイルをバージョンの一次情報にする](./version-file-single-source.md) - layat にはバージョン付きのリリースが無く、利用者は flake ref のブランチや rev で pin するしかなかった。リリースを作るには、バージョンをどこに置くかを決める必要がある。layat には、Python のpyproject.toml のようにバージョンを書く場所が言語の側に用意されていない。 (stable)
 
 ## 有効でない item（`deprecated`）
@@ -328,3 +328,4 @@
 * [mkActivationScript で config ごとのラッパー derivation を提供する](./mkactivationscript-wrapper.md) - ADR-0002 の初期設計では、`mkActivationScript` が config ごとに、配置ロジックを含む bash を生成する案だった。ADR-0006 は決定節でこれを、`layat apply --manifest <manifest>` を呼ぶだけの薄いラッパー derivation に再定義した。利用者はこのラッパーを `nix run .#<config>` で起動する想定だった。 (deprecated)
 * [layat.lib.mkEnv で buildEnv 合成環境を提供する](./mkenv-buildenv.md) - Issue #162 は、`pkgs.buildEnv` で合成したパッケージ環境（bin / share / man のツリー）を任意の target に置き、role ごとに `PATH` を管理する `layat.lib.mkEnv` を提案した。 (deprecated)
 * [一部の entry だけを適用する --only を提供する](./partial-apply-only-flag.md) - 初期の spec では、config の一部の entry だけを適用する `--only` を CLI に持たせていた。 (deprecated)
+* [main へのマージにテストの成功を必須にする](./tests-required-for-merge.md) - PR では flake check の matrix と E2E が実行される。しかしそれだけでは、テストが失敗していても main へマージできてしまう。「PR 経由でマージし、テストを通す」という運用ルールは、技術的には担保されていなかった。 (deprecated)
