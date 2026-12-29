@@ -22,7 +22,7 @@ ADR の粒度・本文の構成・`justifies` の選定基準は [ADR は 1 本�
 一手で済む。
 
 ```bash
-nix develop '.?dir=dev#sara' -c sara-new adr <slug> docs/adr -- \
+nix develop .#sara -c sara-new adr <slug> docs/adr -- \
   --name '<タイトル>' --description '<1 文の要約>' --section '<節の値>' --status stable \
   --origin '…' \
   --justifies '<ID>' [--supersedes '<ADR>'] [--references '<ADR>']
@@ -135,8 +135,8 @@ rg -n 'justifies' docs/requirements/ docs/design/ docs/infrastructure/ docs/test
 ADR を書き終えたら、グラフ全体の検証と、`supersedes` と `deprecated` の対応の検証を実行する。
 
 ```bash
-nix develop '.?dir=dev#sara' -c sara check
-nix develop '.?dir=dev#sara' -c dev/tests/adr-supersede.sh
+nix develop .#sara -c sara check
+nix develop .#sara -c dev/tests/adr-supersede.sh
 ```
 
 `sara check` の合格条件は **warning / error とも 0 件で exit 0 になること**。`sara.toml` は

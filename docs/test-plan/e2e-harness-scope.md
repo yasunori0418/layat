@@ -30,8 +30,8 @@ specification_ja: |
   展開と展開物の評価、および legacy な非 flake entrypoint を対象としなければならない。
   各シナリオが検証する仕様そのものは各担当 item の規範であり、ここでは再掲しない。
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T22:03:12+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T18:25:09+09:00"
 ---
 # 非 NixOS で動く主張を実 nix の一気通貫 E2E で検証する
 
@@ -51,7 +51,7 @@ bash・詳細は `tests/e2e/README.md`）が、flake entrypoint からの `nix b
 | `04-copy` | copy place-once / out-of-store。copy が通常ファイル（書込可・mode に owner-write 付与）・place-once 冪等（ローカル編集を破棄しない）・out-of-store marker の live symlink |
 | `05-hm` | HM module。home-manager の `standalone` configuration を非 NixOS で評価・activate し、activation が `layat apply --manifest` で engine を起動して配置する |
 | `06-init-templates` | init + templates。`layat init <t>` で `standalone` / `project` テンプレを展開し、展開後 flake が `nix flake check`（layat を局所 override）を通る |
-| `07-legacy` | legacy entrypoint（shell.nix・passthru canonical 形）。`NIX_PATH` を flake.lock の nixpkgs に pin し、`layat apply` / `apply --all` / 素の `nix-shell` 互換を検証 |
+| `07-legacy` | legacy entrypoint（shell.nix・passthru canonical 形）。`NIX_PATH` を tack が固定した nixpkgs に pin し、`layat apply` / `apply --all` / 素の `nix-shell` 互換を検証 |
 | `08-prune` | prune。apply した 2 系列の一方の root を消して孤児にし、`--dryrun` の非破壊性・`--yes` の系列ごと削除・残す系列が変わらないこと・`print-roots` から gcroot が外れることを検証 |
 | `09-apply-all` | `apply --all` の並列化。`results[]` が辞書順で並列度に依らないこと、同じ target を持つ 2 config が build 前に exit 1 で止まること、`--no-wait` 併用で全 config が applied になることを検証 |
 | `10-generator-select` | 生成器の選択。`--manifest` を指定した実行が `LAYAT_GENERATOR` / `layat.toml` に左右されないこと、未知の生成器名・不正な設定ファイルが exit 1 + 1 行・`--json` で `E_INPUT` になること、正しい指定で配置することを検証 |

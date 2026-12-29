@@ -9,19 +9,22 @@ satisfies:
   - "REQ-d85f0cef-0f1e-4897-a841-41b61a8dae51"
   - "REQ-b74a118a-1272-44eb-944c-7725163211c6"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-04T09:36:11+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T18:25:09+09:00"
 ---
 # リポジトリを lib / cmd / internal / templates / modules のトップレベル 5 ディレクトリへ分ける
 
 ## 設計
 
 `flake.nix` を唯一の entrypoint とし、その下にトップレベル 5 ディレクトリを並置する。
+依存は flake の inputs ではなく `.tack/` で固定する
+（→ [flake の依存を tack で固定し、flake の inputs を持たない](../adr/flake-dependencies-pinned-with-tack.md)）。
 
 ```
 <project>/
 ├── flake.nix              # outputs を定義（packages.layat / lib / templates / modules）
-├── flake.lock             # flake 入力のロック
+├── .tack/                 # 依存の宣言（pins.toml）・lock（pins.lock.json）・tack が生成する resolver
+├── dev/                   # 開発環境の出力（flake-module.nix）と docs 検証の道具
 ├── lib/                   # 純データ生成（nixpkgs.lib のみ依存）
 ├── cmd/layat/              # layat CLI のエントリポイント（packages.layat）
 ├── internal/              # 配置・diff・保守的 stale 除去の純ロジック（Go ライブラリ）

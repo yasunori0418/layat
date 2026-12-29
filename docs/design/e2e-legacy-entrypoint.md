@@ -1,7 +1,7 @@
 ---
 id: "DSG-bb6e03fd-e1c4-47c4-bfa0-a73e9457b184"
 type: design
-name: "E2E に legacy entrypoint シナリオを置き、NIX_PATH を flake.lock の nixpkgs に pin して検証する"
+name: "E2E に legacy entrypoint シナリオを置き、NIX_PATH を tack が固定した nixpkgs に pin して検証する"
 section: test-strategy
 status: stable
 satisfies:
@@ -10,10 +10,10 @@ satisfies:
   - "REQ-67095391-eab2-45d2-b75b-b428d481bcc2"
   - "TP-229b69c0-cf5e-4fb6-a353-27e5064d93e9"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:22:37+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T18:25:09+09:00"
 ---
-# E2E に legacy entrypoint シナリオを置き、NIX_PATH を flake.lock の nixpkgs に pin して検証する
+# E2E に legacy entrypoint シナリオを置き、NIX_PATH を tack が固定した nixpkgs に pin して検証する
 
 ## 設計
 
@@ -25,7 +25,7 @@ E2E に置く。
 |---|---|
 | entrypoint | `shell.nix`（passthru 形）|
 | 検証する使い方 | `layat apply` / `layat apply --all` / 素の `nix-shell` 互換 |
-| nixpkgs の供給 | `NIX_PATH` を flake.lock の nixpkgs に pin |
+| nixpkgs の供給 | `NIX_PATH` を tack が固定した nixpkgs に pin |
 
 **このシナリオを足す理由**は、legacy entrypoint が flake の使い方とは**別の実行パスを通る**
 ことにある。`mkShell` passthru 形（[legacy entrypoint は mkShell passthru 形を canonical とし CLI の attr path を分岐させない](../requirements/legacy-entrypoint-passthru-canonical.md)）は、
@@ -37,10 +37,10 @@ E2E に置く。
 狙いが「`shell.nix` が mkShell を兼ねられる」ことだからである。`layat` を通さない
 素の `nix-shell` が動かなくなっていたら、passthru 形を選んだ意味が失われる。
 
-**`NIX_PATH` を flake.lock の nixpkgs に pin する**のは、legacy entrypoint が
+**`NIX_PATH` を tack が固定した nixpkgs に pin する**のは、legacy entrypoint が
 [flake は pure eval で flake.lock が固定し legacy は impure を許容しユーザー責任とする](../requirements/reproducibility-stance.md) の通り NIX_PATH 依存の impure eval を許容する best-effort だからである。
 テスト側で pin しないと、実行マシンのチャンネル状態でシナリオの結果が変わり、
-再現性のない E2E になる。pin する先を flake.lock に揃えれば、flake の使い方の
+再現性のない E2E になる。pin する先を tack の pin に揃えれば、flake の使い方の
 シナリオと同じ nixpkgs で実行される。
 
 [legacy entrypoint では相対 path の src が自動で store 化されない](../requirements/legacy-src-not-auto-stored.md) という性質も、

@@ -6,7 +6,7 @@
 * [実装スコープを CLI 単体 + project mode + home mode + system mode と、home-manager / NixOS / nix-darwin モジュールとする](./implementation-scope.md) - [layat CLI は PATH 常駐の一次 UX で、project mode は devShell 同梱を canonical とする](../requirements/cli-primary-ux-installation.md) という要求がある以上、**最初に完成させるべきは CLI と project mode**になる。home mode（`homeRoot`）を同時に含めるのは、そこが rollback・世代管理という layat 固有機構を通る唯一の使い方であり、ここを外すと世代機構が実装されないまま残るため。
 * [lib は公開 API・型定義・manifest 生成・マーカー構築子・apply コマンド組み立ての 5 ファイルへ分割する](./lib-module-split.md) - 分割の軸は「公開 API 面 / 型 / 生成ロジック / マーカー / コマンド組み立て」の 5 つで、次の理由による。
 * [modules は common.nix に共通オプションを集約し、統合層ごとに 1 ファイルへ分ける](./modules-file-split.md) - **`common.nix` を options 定義のみに絞り、全モジュールが import する**のが分割の要。[全モジュールは共通オプションの同一集合を公開し、entries は configs 経由・root はモジュールが pin する](../requirements/module-common-options.md) は「モジュールごとに集合が分岐しない」ことを求めるが、これは各モジュールが自前で options を定義していると守れない（片方にだけ足す・デフォルトがずれる、といった分岐が構造的に起きる）。定義を 1 ファイルに置いて import させれば、集合の同一性がファイル参照の一意性として担保される。
-* [リポジトリを lib / cmd / internal / templates / modules のトップレベル 5 ディレクトリへ分ける](./repo-layout.md) - `flake.nix` を唯一の entrypoint とし、その下にトップレベル 5 ディレクトリを並置する。
+* [リポジトリを lib / cmd / internal / templates / modules のトップレベル 5 ディレクトリへ分ける](./repo-layout.md) - `flake.nix` を唯一の entrypoint とし、その下にトップレベル 5 ディレクトリを並置する。依存は flake の inputs ではなく `.tack/` で固定する（→ [flake の依存を tack で固定し、flake の inputs を持たない](../adr/flake-dependencies-pinned-with-tack.md)）。
 
 ## レイヤー構成
 
@@ -42,7 +42,7 @@
 ## テスト戦略
 
 * [E2E は tests/e2e の bash ハーネスに置き、シナリオの詳細は同ディレクトリの README へ委譲する](./e2e-harness-shape.md) - [非 NixOS で動く主張を実 nix の一気通貫 E2E で検証する](../test-plan/e2e-harness-scope.md) が要求する一気通貫 E2E の実装形を次のように定める。
-* [E2E に legacy entrypoint シナリオを置き、NIX_PATH を flake.lock の nixpkgs に pin して検証する](./e2e-legacy-entrypoint.md) - [非 NixOS で動く主張を実 nix の一気通貫 E2E で検証する](../test-plan/e2e-harness-scope.md) がハーネスに課すシナリオ 5 件（project mode / home mode / 古くなった配置の除去 / copy place-once・out-of-store / HM module）に加えて、**legacy entrypoint シナリオ**をE2E に置く。
+* [E2E に legacy entrypoint シナリオを置き、NIX_PATH を tack が固定した nixpkgs に pin して検証する](./e2e-legacy-entrypoint.md) - [非 NixOS で動く主張を実 nix の一気通貫 E2E で検証する](../test-plan/e2e-harness-scope.md) がハーネスに課すシナリオ 5 件（project mode / home mode / 古くなった配置の除去 / copy place-once・out-of-store / HM module）に加えて、**legacy entrypoint シナリオ**をE2E に置く。
 * [engine は nix を使わない tmpdir 統合テストで検証し、古くなった配置の除去の安全不変条件を table-driven に重点配分する](./engine-test-go-unit-tmpdir.md) - engine（`internal/`）は Go ユニットテスト + tmpdir 統合テストで検証する。統合テストは実 FS を使うが、source は偽物・nix は使わない。
 * [lib は nix-unit の評価テストと namaka のスナップショットの 2 手段で検証する](./lib-test-nix-unit-namaka.md) - 2 手段を併用するのは、lib が生成するものが構造化データ 1 個であることに由来する。
 * [NixOS モジュールの実 activate は runNixOSTest の checks.nixos-vm で検証し、E2E ハーネスとは別系統に置く](./nixos-vm-test-position.md) - NixOS モジュールを使う場面の実 activate は、**`runNixOSTest`（nixpkgs の VM テストフレームワーク）のflake check `checks.nixos-vm` で検証する**。`tests/e2e/` の bash ハーネス（[E2E は tests/e2e の bash ハーネスに置き、シナリオの詳細は同ディレクトリの README へ委譲する](e2e-harness-shape.md)）のスコープ外に置く。

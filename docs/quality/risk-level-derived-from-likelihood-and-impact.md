@@ -32,8 +32,8 @@ specification_ja: |
   から導かなければならず、導いた優先度と違う扱いをする `test_condition` は、その理由を本文に
   書かなければならない。
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-10T23:50:41+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T18:25:09+09:00"
 ---
 # risk の level は likelihood と impact から導き、手で決めない
 
@@ -104,7 +104,7 @@ generated:
 | **`low`** | `medium` | `low` | `low` |
 
 この item の他の規則と違い、`level` の導出はレビューでは守らない。`dev/tests/risk-matrix.sh`
-が TSV を読み、`docs/risks/` のすべての item をそれと突き合わせる。この検査は `nix flake check ./dev` の
+が TSV を読み、`docs/risks/` のすべての item をそれと突き合わせる。この検査は `nix flake check` の
 `checks.risk-matrix` と CI の `sara` ジョブに組み込まれている（→ #303）。`sara check` は各
 フィールドの enum を検証するが、3 つの間の関係は見ない。その隙間をこのテストが埋める。frontmatter
 の 3 フィールドの純粋な対応づけで、解釈する散文が無いので、スクリプトが完全に判定できる。

@@ -8,8 +8,8 @@ depends_on:
 satisfies:
   - "QA-58522afb-31d5-4a1f-a7df-0858efa9e44b"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-09T08:22:37+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T18:25:09+09:00"
 ---
 # バイナリキャッシュ（main push 時の cachix 投入）
 
@@ -28,7 +28,7 @@ consumer の CI / ローカルが「最新 main の `layat` を実ビルドせ�
 ## トリガ
 
 `push: main` + `paths` + `workflow_dispatch`。layat バイナリの内容を決める入力
-（`**.nix` / `**.go` / `go.mod` / `go.sum` / `flake.lock` / `dev/flake.lock` / `VERSION`）が変わった
+（`**.nix` / `**.go` / `go.mod` / `go.sum` / `.tack/pins.toml` / `.tack/pins.lock.json` / `VERSION`）が変わった
 main push でのみ投入し、docs だけの変更では実行しない。`flake.nix` は `VERSION` を読んで
 `packages.layat` の version に使うため、bump PR のマージでも投入が起動する。
 
