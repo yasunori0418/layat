@@ -44,7 +44,7 @@ sara（Requirements Knowledge Graph CLI）で管理する `docs/` の読み書�
 親を持たない根は solution と ADR の 2 型（adr / sara_adr）と ubiquitous_term のみ。ubiquitous_term を除く
 他の型は upstream relation を 1 本以上張る
 （張り忘れは strict check の orphan error になる）。frontmatter は手書きせず
-**`sara-new` で生成する**（`sara init` を包んで採番とファイル名規約の適用まで行う。
+**`sara-new` で生成する**（`sara new` を包んで採番とファイル名規約の適用まで行う。
 relation・型別フィールドはオプションで渡す。手順は
 [references/sara-cli.md](references/sara-cli.md)）。型・フィールドの正本は各リポジトリの
 `docs/model.yaml`（`sara schema` で確認できる）。
@@ -81,7 +81,7 @@ relation は**起こした側（下流）の frontmatter に宣言する**（`sa
 
 - ID とファイル名の形式・フル ID を書く場所・散文と `specification` での item への触れ方・ADR の採番は
   [フル ID は frontmatter だけに書き、散文では item にリンクで触れる](../../../docs/quality/full-ids-in-frontmatter-links-in-prose.md)。
-- 起票は ADR を含め **`sara-new` コマンド**。採番とファイル名規約の適用、`sara init` の
+- 起票は ADR を含め **`sara-new` コマンド**。採番とファイル名規約の適用、`sara new` の
   呼び出しまでを一手で済ませ、`id:` / `file:` の 2 行を返す。連番を手で振らない
   （並列レーンでの採番衝突を構造的に避けるため）。手順は
   [references/sara-cli.md](references/sara-cli.md)。

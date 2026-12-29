@@ -55,9 +55,9 @@
             exec ${inputs'.outturn.packages.validate}/bin/validate "$@"
           '';
 
-          # sara init を包む item 起票ラッパー。
+          # sara new を包む item 起票ラッパー。
           #
-          #   sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara init のオプション>...]
+          #   sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara new のオプション>...]
           #
           # 実体の dev/scripts/sara-new.sh を PATH に載せる薄い wrapper。
           sara-new = pkgs.writeShellApplication {
@@ -133,7 +133,7 @@
               inputs'.root.packages.layat
               # 設計文書・要求をナレッジグラフとして扱う CLI（NUR 由来）。
               inputs'.nur.packages.sara
-              # item 起票ラッパー（sara init + 規約どおりの rename）。
+              # item 起票ラッパー（sara new + 規約どおりの rename）。
               sara-new
               # グラフ未カバーと到達率の列挙。
               sara-gap

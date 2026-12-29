@@ -8,10 +8,10 @@ sara（と `sara-new` / `sara-gap` / `sara-fresh`）は **PATH に通ってい�
 ## sara-new — item の起票（採番 + frontmatter の生成）
 
 frontmatter は手書き・テンプレ写経をせず `sara-new` で起票する。採番・ファイル名規約の
-適用・`sara init` の呼び出しを一手で済ませる:
+適用・`sara new` の呼び出しを一手で済ませる:
 
 ```bash
-sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara init のオプション>...]
+sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara new のオプション>...]
 
 export SARA_NEW_GENERATED_BY="claude-code/<モデル ID>"   # 人なら human:<GitHub ID>
 sara-new risk lock-ordering docs/risks -- \
@@ -23,8 +23,8 @@ sara-new risk lock-ordering docs/risks -- \
 ```
 
 - 返るのは機械可読の 2 行（`id:` = 採番された正式 ID、`file:` = 起票したファイルのパス）。
-- `--` 以降は `sara init` へそのまま渡る。型ごとのオプション（relation・固有フィールド）は
-  `sara init <型> --help` で確認する。requirement / quality / test_plan の
+- `--` 以降は `sara new` へそのまま渡る。型ごとのオプション（relation・固有フィールド）は
+  `sara new <型> --help` で確認する。requirement / quality / test_plan の
   `--specification` / `--specification-ja`、
   `requirement` / `design` / `ubiquitous_term` / `adr` / `sara_adr` / `risk` の `--section`、
   test_case の `--resource` など、モデルの必須フィールドはここで渡す。

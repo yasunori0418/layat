@@ -95,14 +95,14 @@ risk を `requirement` と `design` のどちらに張るかの使い分けは [
 ID とファイル名の形式・フル ID を書く場所・散文と `specification` での item への触れ方・ADR の採番は
 [フル ID は frontmatter だけに書き、散文では item にリンクで触れる](docs/quality/full-ids-in-frontmatter-links-in-prose.md)。
 
-- 起票は ADR を含め devShell 同梱の `sara-new` コマンドで行う。採番（`sara init` が引く
+- 起票は ADR を含め devShell 同梱の `sara-new` コマンドで行う。採番（`sara new` が引く
   UUIDv4）とファイル名規約の適用を一手で済ませ、`id:` と `file:` の 2 行を返す。連番を手で
   振らない（並列レーンでの採番衝突を構造的に避けるため）
 - `requirement`・`design`・`ubiquitous_term`・`adr`・`sara_adr`・`risk` の起票では、index.md の節の値を
   `--section` で渡す。省くと `sara-new` は起票しない。取りうる値は `docs/model.yaml` の各型の enum にある
 
   ```bash
-  sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara init のオプション>...]
+  sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara new のオプション>...]
   sara-new requirement lock-ordering docs/requirements -- --description '<1 文の要約>' --section '<節の値>'
   ```
 

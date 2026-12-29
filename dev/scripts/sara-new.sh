@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# sara init で item を起票し、`<slug>.md` へ配置する。
+# sara new で item を起票し、`<slug>.md` へ配置する。
 #
-#   sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara init のオプション>...]
+#   sara-new <型> <slug> <配置ディレクトリ> -- --description <要約> [<sara new のオプション>...]
 #
-# ID は sara init が採番する。frontmatter の末尾に generated（by / at）を足す。
+# ID は sara new が採番する。frontmatter の末尾に generated（by / at）を足す。
 
 set -euo pipefail
 
 usage() {
   cat >&2 <<'EOF'
-usage: sara-new <type> <slug> <dir> -- --description <要約> [<sara init options>...]
+usage: sara-new <type> <slug> <dir> -- --description <要約> [<sara new options>...]
 
   type   sara の型名（requirement / test_case / adr / sara_adr …）
   slug   ファイル名（<slug>.md）になる短い識別子（英小文字・数字・ハイフン）。
          同じディレクトリで一意にする。index は使えない
   dir    配置ディレクトリ（カレントからの相対。無ければ作る）
-  --     以降を sara init へそのまま渡す（--name / --specification …）。
+  --     以降を sara new へそのまま渡す（--name / --specification …）。
          --description（-d）は必須
          section を持つ型（requirement / design / ubiquitous_term …）では --section も必須
 
@@ -52,7 +52,7 @@ slug=$2
 dir=$3
 shift 3
 
-# `--` 以降は sara init への透過オプション。区切りが無ければ余分な引数を拒否する。
+# `--` 以降は sara new への透過オプション。区切りが無ければ余分な引数を拒否する。
 if [ "$#" -gt 0 ]; then
   if [ "$1" != "--" ]; then
     usage
@@ -61,7 +61,7 @@ if [ "$#" -gt 0 ]; then
   shift
 fi
 
-# description は新規 item の必須キー。sara init の綴り（--description / -d / --description=…）を受ける。
+# description は新規 item の必須キー。sara new の綴り（--description / -d / --description=…）を受ける。
 has_description=0
 for arg in "$@"; do
   case "$arg" in
@@ -98,8 +98,8 @@ case "$slug" in
     ;;
 esac
 
-# sara init のサブコマンド名はハイフン区切り（test-case）なので、型名の `_` を `-` へ寄せる。
-init_subcommand=$(printf '%s' "$type" | tr '_' '-')
+# sara new のサブコマンド名はハイフン区切り（test-case）なので、型名の `_` を `-` へ寄せる。
+item_subcommand=$(printf '%s' "$type" | tr '_' '-')
 
 target="$dir/$slug.md"
 
@@ -114,7 +114,7 @@ mkdir -p "$dir"
 # sara 呼び出しの seam（契約テストが差し替える）。
 sara_cmd=${SARA_NEW_SARA:-sara}
 
-# 採番前の仮ファイル。sara init は --name が無いと stem から name を導出するため stem を slug にする。
+# 採番前の仮ファイル。sara new は --name が無いと stem から name を導出するため stem を slug にする。
 # 並列起動の衝突はプロセス ID を持つ隠しディレクトリで避ける。
 tmp_dir="$dir/.sara-new-$$"
 tmp_file="$tmp_dir/$slug.md"
@@ -124,18 +124,18 @@ trap cleanup EXIT
 mkdir -p "$tmp_dir"
 
 # 装飾（色・絵文字）を落として ID 行を安定させる。stderr は素通しにする。
-init_out=$("$sara_cmd" --no-color --no-emoji init "$init_subcommand" "$tmp_file" "$@")
+new_out=$("$sara_cmd" --no-color --no-emoji new "$item_subcommand" "$tmp_file" "$@")
 
 # `  ID:   <ID>` 行から採番結果を採る。読めなければ rename せず落とす。
-id=$(printf '%s\n' "$init_out" | sed -n 's/^[[:space:]]*ID:[[:space:]]*\([^[:space:]]*\).*/\1/p' | head -n 1)
+id=$(printf '%s\n' "$new_out" | sed -n 's/^[[:space:]]*ID:[[:space:]]*\([^[:space:]]*\).*/\1/p' | head -n 1)
 
 if [ -z "$id" ]; then
-  echo "sara-new: sara init の出力から ID を読めなかった（sara の出力形式が変わった可能性）" >&2
-  printf '%s\n' "$init_out" >&2
+  echo "sara-new: sara new の出力から ID を読めなかった（sara の出力形式が変わった可能性）" >&2
+  printf '%s\n' "$new_out" >&2
   exit 1
 fi
 
-# sara init は --section が無くても enum の先頭の値を入れるため、section を持つ型では省略を拒否する。
+# sara new は --section が無くても enum の先頭の値を入れるため、section を持つ型では省略を拒否する。
 # 型が section を持つかは、仮ファイルの frontmatter に section: の行があるかで判断する。
 if awk 'NR == 1 && $0 == "---" { open = 1; next } open && $0 == "---" { exit } open && /^section:/ { found = 1; exit } END { exit found ? 0 : 1 }' "$tmp_file"; then
   has_section=0
@@ -158,7 +158,7 @@ if ! awk -v by="$generated_by" -v at="$generated_at" '
   { print }
   END { exit done ? 0 : 1 }
 ' "$tmp_file" >"$tmp_file.generated"; then
-  echo "sara-new: sara init の出力に frontmatter の閉じ（---）が無く、generated を足せなかった" >&2
+  echo "sara-new: sara new の出力に frontmatter の閉じ（---）が無く、generated を足せなかった" >&2
   exit 1
 fi
 mv "$tmp_file.generated" "$tmp_file"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# sara-new（sara init を包む item 起票ラッパー）の検証。
+# sara-new（sara new を包む item 起票ラッパー）の検証。
 #
 # 実行:
 #   nix develop ./dev -c dev/tests/sara-new.sh   # devShell から直接
@@ -192,18 +192,18 @@ else
   fault "id: / file: をそれぞれ 1 行ずつ出力する（id: $id_lines 行 file: $file_lines 行）"
 fi
 
-# --- 3. sara init へのオプション透過 ------------------------------------------
+# --- 3. sara new へのオプション透過 ------------------------------------------
 #
-# `--` 以降を sara init へ透過する。
+# `--` 以降を sara new へ透過する。
 
 repo3="$work/passthru"
 make_repo "$repo3"
 run_sara_new "$repo3" sara-new requirement passthru docs/requirements -- "${sec[@]}" --name "透過テスト" "${desc[@]}"
 passthru_file="$(field file)"
 if [[ "$status_capture" -eq 0 ]] && grep -q 'name: "透過テスト"' "$repo3/$passthru_file" 2>/dev/null; then
-  pass "-- 以降のオプションを sara init へ透過する"
+  pass "-- 以降のオプションを sara new へ透過する"
 else
-  fault "-- 以降のオプションを sara init へ透過する（exit=$status_capture file=$passthru_file）"
+  fault "-- 以降のオプションを sara new へ透過する（exit=$status_capture file=$passthru_file）"
 fi
 
 # --- 4. 配置ディレクトリの自動作成と型名の表記ゆれ ----------------------------
@@ -220,7 +220,7 @@ else
   fault "存在しない配置ディレクトリを作って起票する（exit=$status_capture file=$mkdir_file）"
 fi
 
-# ハイフン表記（sara init のサブコマンド名そのもの）も同じ型として通る。
+# ハイフン表記（sara new のサブコマンド名そのもの）も同じ型として通る。
 run_sara_new "$repo4" sara-new test-case second-case docs/test/new-area -- "${desc[@]}"
 hyphen_file="$(field file)"
 hyphen_id="$(field id)"
@@ -287,7 +287,7 @@ for spec in "adr ADR docs/adr adr-decision" "sara_adr SDR docs/sara-adr undersco
   fi
 done
 
-# --- 7. sara init の失敗を伝播する --------------------------------------------
+# --- 7. sara new の失敗を伝播する --------------------------------------------
 #
 # sara 呼び出しは seam（SARA_NEW_SARA）経由で差し替える。
 
@@ -297,9 +297,9 @@ fake_sara="$work/fake-sara"
 {
   printf '#!%s\n' "$BASH"
   cat <<'FAKE'
-# 引数契約: sara-new は必ず `--no-color --no-emoji init <型> <仮パス> [透過分...]`
+# 引数契約: sara-new は必ず `--no-color --no-emoji new <型> <仮パス> [透過分...]`
 # の順で呼ぶ。違えば偽 sara 自身が非ゼロで落ちて、テスト側の期待コードと食い違う。
-if [ "$1" != "--no-color" ] || [ "$2" != "--no-emoji" ] || [ "$3" != "init" ]; then
+if [ "$1" != "--no-color" ] || [ "$2" != "--no-emoji" ] || [ "$3" != "new" ]; then
   echo "fake sara: 想定外の呼ばれ方: $*" >&2
   exit 90
 fi
@@ -361,24 +361,24 @@ FAKE
 } >"$fake_sara"
 chmod +x "$fake_sara"
 
-repo7="$work/initfail"
+repo7="$work/newfail"
 make_repo "$repo7"
 run_sara_new "$repo7" env SARA_NEW_SARA="$fake_sara" SARA_NEW_FAKE_MODE=fail \
   SARA_NEW_FAKE_WANT_TYPE=requirement SARA_NEW_FAKE_WANT_STEM=boom \
   sara-new requirement boom docs/requirements -- "${desc[@]}"
-initfail_status="$status_capture"
-initfail_files="$(find "$repo7/docs" -name '*.md' -type f | wc -l)"
-initfail_tmp="$(find "$repo7/docs" -name '.sara-new-*' | wc -l)"
+newfail_status="$status_capture"
+newfail_files="$(find "$repo7/docs" -name '*.md' -type f | wc -l)"
+newfail_tmp="$(find "$repo7/docs" -name '.sara-new-*' | wc -l)"
 # 期待コードは具体値で押さえる。SUT は偽 sara の exit 3 をそのまま伝播する。
-if [[ "$initfail_status" -eq 3 ]]; then
-  pass "sara init の失敗（exit 3）をそのまま伝播する"
+if [[ "$newfail_status" -eq 3 ]]; then
+  pass "sara new の失敗（exit 3）をそのまま伝播する"
 else
-  fault "sara init の失敗（exit 3）をそのまま伝播する（実際: exit=$initfail_status stderr: $stderr_capture）"
+  fault "sara new の失敗（exit 3）をそのまま伝播する（実際: exit=$newfail_status stderr: $stderr_capture）"
 fi
-if [[ "$initfail_files" -eq 0 && "$initfail_tmp" -eq 0 ]]; then
-  pass "sara init 失敗時に一時ファイル・一時ディレクトリを残さない"
+if [[ "$newfail_files" -eq 0 && "$newfail_tmp" -eq 0 ]]; then
+  pass "sara new 失敗時に一時ファイル・一時ディレクトリを残さない"
 else
-  fault "sara init 失敗時に一時ファイル・一時ディレクトリを残さない（md $initfail_files 件 / tmp $initfail_tmp 件）"
+  fault "sara new 失敗時に一時ファイル・一時ディレクトリを残さない（md $newfail_files 件 / tmp $newfail_tmp 件）"
 fi
 
 # --- 8. ID を読めなければ失敗する ---------------------------------------------
@@ -395,9 +395,9 @@ noid_files="$(find "$repo8/docs" -name '*.md' -type f | wc -l)"
 noid_tmp="$(find "$repo8/docs" -name '.sara-new-*' | wc -l)"
 # ID を読めない経路は SUT 自身の判断で落ちるので exit 1（具体値で押さえる）。
 if [[ "$noid_status" -eq 1 ]]; then
-  pass "sara init の出力から ID を読めなければ exit 1 で落ちる"
+  pass "sara new の出力から ID を読めなければ exit 1 で落ちる"
 else
-  fault "sara init の出力から ID を読めなければ exit 1 で落ちる（実際: exit=$noid_status stderr: $stderr_capture）"
+  fault "sara new の出力から ID を読めなければ exit 1 で落ちる（実際: exit=$noid_status stderr: $stderr_capture）"
 fi
 if [[ "$noid_files" -eq 0 && "$noid_tmp" -eq 0 ]]; then
   pass "ID 読み取り失敗時に一時ファイル・一時ディレクトリを残さない"
@@ -551,7 +551,7 @@ run_sara_new "$repo11" env 'SARA_NEW_GENERATED_BY=claude-code/"quoted"' \
   sara-new requirement quoted-actor docs/quoted-actor -- "${sec[@]}" "${desc[@]}"
 expect_rejected "SARA_NEW_GENERATED_BY が二重引用符を含めば exit 2 で拒否する" docs/quoted-actor SARA_NEW_GENERATED_BY
 
-# --description の別表記（sara init が受ける -d / --description=…）も指定として通る。
+# --description の別表記（sara new が受ける -d / --description=…）も指定として通る。
 spelled_n=0
 for spelling in "-d|起票テスト" "--description=起票テスト"; do
   if [[ "$spelling" == *"|"* ]]; then
@@ -593,7 +593,7 @@ fi
 
 # --- 12. section を持つ型の --section ------------------------------------------
 #
-# sara init は --section が無くても enum の先頭の値を入れるため、sara-new が省略を拒否する。
+# sara new は --section が無くても enum の先頭の値を入れるため、sara-new が省略を拒否する。
 
 repo12="$work/section"
 make_repo "$repo12"
