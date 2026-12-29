@@ -13,8 +13,8 @@ satisfies:
   - "QA-8c6767e4-dddb-48fb-b010-d363a936e746"
   - "QA-d028e302-8262-428c-9030-98d46b4b0cd3"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-14T23:19:00+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T17:07:30+09:00"
 ---
 # CI パイプライン（flake check の os×system マトリクスと E2E ジョブ）
 
@@ -110,12 +110,12 @@ action（`.github/actions/changes`）を `changes` ジョブが呼び、後続�
 
 | ジョブ | 条件を置く段 | 理由 |
 |---|---|---|
-| `flake-check` | **ステップ段**（`Setup Nix` / `Run nix flake check` の `if:`） | ジョブ段の `if:` だと matrix が展開されず、ruleset が要求する `flake-check (os, system)` の 3 context が生成されない。`Expected` のまま永久にマージがブロックされる |
+| `flake-check` | **ステップ段**（`Setup Nix` / `Run nix flake check` の `if:`） | ジョブ段の `if:` だと matrix が展開されず、ruleset が要求する Linux の 2 つの `flake-check (os, system)` の context が生成されない。`Expected` のまま永久にマージがブロックされる |
 | `e2e` / `go-coverage` | ジョブ段の `if:` | skip → "Skipped" = 成功扱いになるので required check でも成立する |
 
 ## 依存関係
 
-- ここで出る check 名が [マージの条件（main の ruleset と required status checks）](merge-gate.md) の required status check の実体になる
+- ここで出る check 名が [マージの条件（main の ruleset と required status checks）](merge-gate.md) の required status check の実体になる（macOS の `flake-check` は必須にしない）
 - [バイナリキャッシュ（main push 時の cachix 投入）](binary-cache.md) はこのパイプラインと同じ 3 環境マトリクスと `setup-nix` を
   使うが、投入自体は独立した workflow が main push で自らビルドして行う。本パイプラインの
   ビルド結果を受け渡す関係ではない

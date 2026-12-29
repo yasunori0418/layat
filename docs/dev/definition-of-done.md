@@ -24,10 +24,10 @@
 | DOD-02 | nix flake check が通っていること | ci-check | flake-check (ubuntu-latest, x86_64-linux) | success |
 
 DOD-01 / DOD-02 は ruleset `main branch protection` の required status check でもあり、
-未達ならそもそも `main` へマージできない（→ [main へのマージにテストの成功を必須にする](../adr/tests-required-for-merge.md)）。DOD-02 は matrix の代表 1 件のみを
-挙げているが、ruleset 側では残る 2 プラットフォーム
-（`flake-check (ubuntu-24.04-arm, aarch64-linux)` / `flake-check (macos-latest, aarch64-darwin)`）
-も必須のまま強制される。job 名 / matrix を変えると check 名が変わるため、
+未達ならそもそも `main` へマージできない（→ [main へのマージに macOS を除くテストの成功を必須にする](../adr/non-macos-tests-required-for-merge.md)）。DOD-02 は matrix の代表 1 件のみを
+挙げているが、ruleset 側では `flake-check (ubuntu-24.04-arm, aarch64-linux)` も
+必須にしている。`flake-check (macos-latest, aarch64-darwin)` は PR ごとに実行するが、
+必須にしない。job 名 / matrix を変えると check 名が変わるため、
 ruleset と本テーブルの両方に追従が要る。
 
 `go-coverage` は計測・表示のみで閾値の条件を持たない設計（マージ順依存の回避）であり、
