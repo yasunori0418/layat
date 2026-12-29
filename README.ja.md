@@ -106,7 +106,7 @@ layat init project      # projectRoot の例 ＋ devShell 配線 ＋ .gitignore 
 ```nix
 # flake.nix — リポジトリ進入時に、フェッチ済み store パスから .claude/skills/nix を配置する
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   inputs.layat.url    = "github:yasunori0418/layat";
 
   inputs.claude-skills.url   = "github:someone/claude-skills";
@@ -617,7 +617,7 @@ item のほかに、次の 2 種類の文書がある。
 item はグラフを成す(型と関係の定義は `docs/model.yaml`)。辿るには devShell の `sara` を使う。
 
 ```bash
-nix develop ./dev --command sara check    # グラフ全体の検証
+nix develop --command sara check    # グラフ全体の検証
 ```
 
 グラフの検索(フル ID を取る `sara query`)は `CLAUDE.md` の「item を辿る（`sara query`）」節を参照。

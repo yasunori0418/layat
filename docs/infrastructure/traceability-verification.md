@@ -13,14 +13,14 @@ satisfies:
   - "QA-611977bd-3d11-4695-9fb2-a9f7211fcfbd"
   - "QA-aa70fff6-3e0a-4163-bf4c-97f1730f7496"
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-13T14:53:19+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T18:25:09+09:00"
 ---
 # トレーサビリティ検証基盤（sara によるドキュメントグラフの機械検証）
 
 ## 構成
 
-`docs/` を [sara](https://github.com/cledouarec/sara)（Rust 製 CLI。個人 NUR 経由で dev flake
+`docs/` を [sara](https://github.com/cledouarec/sara)（Rust 製 CLI。個人 NUR 経由で devShell
 へ入れる）のナレッジグラフとして扱い、要求・設計・リスク・テストの紐付けが一貫しているかを
 機械検証する。要求とリスクの紐付けの一貫性管理が主目的で、「仕様とテストの全体像把握」を支える。
 
@@ -42,8 +42,8 @@ generated:
 | `dev/tests/link-text.sh` | リンク文字列の裸のタグと、リンク直後の name の繰り返しを検出する。文書とコードにある許可外の場所のフル ID と 8 文字省略形も検出する |
 
 契約テストを同じジョブへ載せるのは、テストが「人が思い出したときだけ動く」状態を避けるため。
-表の `dev/tests/` の 10 件のうち `adr-supersede.sh` を除く 9 件は dev flake の `checks.*` としても露出しているが、CI の `flake-check` はルート
-flake を対象にするため到達しない。CI の明示ステップとして固定する。
+表の `dev/tests/` の 10 件のうち `adr-supersede.sh` を除く 9 件は flake の `checks.*` としても実行されるが、CI の `flake-check` は docs のみの
+PR では実行されない。CI の明示ステップとして固定する。
 
 `sara` ジョブは契約テストに続けて、実物のグラフに `sara-fresh` を実行し、一覧をログとジョブのサマリーへ出す。
 pull_request では base ブランチを `--base` に渡し、workflow_dispatch では `--base` を付けない。merge-base を引けるよう、
@@ -56,7 +56,7 @@ pull_request では base ブランチを `--base` に渡し、workflow_dispatch 
 docs のみの PR だからで、job ローカルの filter を別に置く。
 
 filter が対象にするのは 4 種類。確認の対象の文書とその設定（`docs/**` / `sara.toml`）、この確認自身の
-実行環境を決めるもの（sara 本体と dev ツールを供給する dev flake・その lock・契約テストの実装＝
+実行環境を決めるもの（sara 本体と dev ツールを供給する `dev/flake-module.nix`・tack の pin・契約テストの実装＝
 `dev/tests/**` とそれが依存する `dev/scripts/**`・この workflow 自身）、そして**契約テストが
 入力に取るテスト資産そのもの**（Go のテストファイル・`tests/**`・`flake.nix` の checks 定義）。
 3 つ目は `test-doc-map.sh` が「テスト資産 ⇔ CASE の 1:1」を確認する以上避けられない — テスト

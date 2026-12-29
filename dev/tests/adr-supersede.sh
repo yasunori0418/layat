@@ -2,7 +2,7 @@
 # supersedes が指す ADR が status: deprecated かを frontmatter だけから確かめる。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c dev/tests/adr-supersede.sh
+#   nix develop .#sara -c dev/tests/adr-supersede.sh
 set -uo pipefail
 
 fail=0

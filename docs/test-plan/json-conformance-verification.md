@@ -12,9 +12,9 @@ specification: |
   without a subject, a pre-stage error, a subject error, a conflict, and the multiple
   subjects of `--all` (partial failure, zero results, dryrun conflict). The E2E SHALL
   verify the real output of the scenarios with the `outturn-validate` CLI provided by the
-  outturn input of the dev flake (omitting `-schema` selects the embedded canonical
+  outturn pin of this repository (omitting `-schema` selects the embedded canonical
   schema), and SHALL cross-check the item ids against the `id-vectors.json` testdata of
-  the same input. Conformance alone SHALL NOT be the whole of the E2E's `--json`
+  the same pin. Conformance alone SHALL NOT be the whole of the E2E's `--json`
   verification: since the schema constrains the shape of the envelope but not what it
   says, the E2E SHALL additionally assert the meaning of the payload structurally against
   the run that produced it — that the exit code accompanying the document is the expected
@@ -28,9 +28,9 @@ specification_ja: |
   Go テストは、emit した文書を outturn `conformance.NewDefaultChecker()`（embed した正とする
   schema〔format assertion 込み〕+ schema 外 lint MUST）で全形状について検証しなければ
   ならない（成功 / subject あり・なし / 前段エラー / 主体エラー / conflict / `--all` の
-  複数 subject〔部分失敗・0 件・dryrun conflict〕）。E2E は dev flake の outturn input が
+  複数 subject〔部分失敗・0 件・dryrun conflict〕）。E2E は本リポジトリが固定した outturn が
   提供する `outturn-validate` CLI（`-schema` 省略 = embed した正とする schema）でシナリオの実出力を検証し、
-  item id は同 input の `id-vectors.json` testdata と比べなければならない。適合検証
+  item id は同じ outturn の `id-vectors.json` testdata と比べなければならない。適合検証
   だけを E2E の `--json` 検証としてはならない。schema はエンベロープの形は縛るがその内容が
   何を述べているかは縛らないため、E2E は加えて、payload の意味をそれを生んだ実行に照らして
   構造的にアサートしなければならない。すなわち、文書に伴う終了コードが期待どおりであること、
@@ -41,8 +41,8 @@ specification_ja: |
   比較するのではなく抽出したフィールドに対して行わなければならない（書式や当該アサートの
   関知しないフィールドで失敗しないようにするため）。
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-18T23:12:30+09:00"
+  by: "claude-code/claude-opus-5-6"
+  at: "2026-12-29T18:25:09+09:00"
 ---
 # エンベロープの outturn 適合を Go テストと E2E の両方で検証する
 
@@ -51,9 +51,9 @@ generated:
 **適合検証**: Go テストが outturn `conformance.NewDefaultChecker()`（embed した正とする schema
 〔format assertion 込み〕+ schema 外 lint MUST）で emit 文書を全形状（成功 / subject
 あり・なし / 前段エラー / 主体エラー / conflict / `--all` の複数 subject〔部分失敗・
-0 件・dryrun conflict〕）について検証する。E2E は dev flake の outturn input が提供する
+0 件・dryrun conflict〕）について検証する。E2E は本リポジトリが固定した outturn が提供する
 `outturn-validate` CLI（`-schema` 省略 = embed した正とする schema）でシナリオ 01–07 の実出力を検証し、
-item id は同 input の `testdata/v1/id-vectors.json`（`OUTTURN_ID_VECTORS`）と比べる。
+item id は同じ outturn の `testdata/v1/id-vectors.json`（`OUTTURN_ID_VECTORS`）と比べる。
 
 > **上は原文の写しで、規範は frontmatter が正**。原文の「シナリオ 01–07」という
 > 具体の本数は E2E 実装の現況であり、規範文では「シナリオの実出力を検証する」に留めた。

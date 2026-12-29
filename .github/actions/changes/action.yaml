@@ -20,8 +20,8 @@ runs:
             - '**.go'
             - 'go.mod'
             - 'go.sum'
-            - 'flake.lock'
-            - 'dev/flake.lock'
+            - '.tack/pins.toml'
+            - '.tack/pins.lock.json'
             - 'VERSION'
             # The golangci-lint config read by checks.golangci-lint.
             - '.golangci.yml'

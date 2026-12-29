@@ -3,9 +3,9 @@
 # 文書とコードに、許可外の場所のフル ID と 8 文字省略形が無いことも確かめる。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c dev/tests/link-text.sh               # devShell / CI から直接
-#   nix develop '.?dir=dev#sara' -c dev/tests/link-text.sh --self-test   # 自己テストだけ
-#   nix flake check ./dev                                                 # checks.link-text 経由
+#   nix develop .#sara -c dev/tests/link-text.sh               # devShell / CI から直接
+#   nix develop .#sara -c dev/tests/link-text.sh --self-test   # 自己テストだけ
+#   nix flake check   # checks.link-text 経由
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail
@@ -20,7 +20,7 @@ fault() {
 # shellcheck source=dev/scripts/lib-testdoc.sh
 . "$(dirname "$0")/../scripts/lib-testdoc.sh"
 
-require_commands "link-text.sh（nix develop '.?dir=dev#sara' から実行する）" git awk find sort cut diff grep || exit 1
+require_commands "link-text.sh（nix develop .#sara から実行する）" git awk find sort cut diff grep || exit 1
 
 case "${1-}" in
   "") self_test_only=0 ;;

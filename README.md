@@ -133,7 +133,7 @@ at arbitrary in-repo paths, kicked from a devShell.
 ```nix
 # flake.nix — entering the repo places .claude/skills/nix from a fetched store path
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   inputs.layat.url    = "github:yasunori0418/layat";
 
   inputs.claude-skills.url   = "github:someone/claude-skills";
@@ -771,7 +771,7 @@ Items form a graph (`docs/model.yaml` defines the types and relations), traverse
 from the devShell:
 
 ```bash
-nix develop ./dev --command sara check    # validate the whole graph
+nix develop --command sara check    # validate the whole graph
 ```
 
 For querying the graph (`sara query`, which takes a full ID) see the "item を辿る（`sara query`）" section of `CLAUDE.md`.

@@ -11,7 +11,7 @@
 #
 # 資産識別子は CASE frontmatter の resource と同じ表記:
 #   - 実在するファイル → リポジトリ相対パス（namaka だけは末尾スラッシュのディレクトリ）
-#   - flake check      → checks.<name> 形式（dev flake は dev:checks.<name>）
+#   - flake check      → checks.<name> 形式
 
 set -uo pipefail
 
@@ -56,7 +56,7 @@ esac
 cd "$(testdoc_repo_root)" || exit 1
 
 # flake check の静的リスト（`nix eval` を避けるため列挙を持つ）。
-# flake.nix / dev/flake.nix の checks 定義との突合は dev/tests/test-doc-map.sh の §5 が行う。
+# flake.nix / dev/flake-module.nix の checks 定義との突合は dev/tests/test-doc-map.sh の §5 が行う。
 FLAKE_CHECKS=(
   checks.darwin-module
   checks.go-vet
@@ -68,15 +68,16 @@ FLAKE_CHECKS=(
   checks.nixos-vm
   checks.layat
   checks.treefmt
-  dev:checks.link-text
-  dev:checks.okf-frontmatter
-  dev:checks.okf-index
-  dev:checks.risk-matrix
-  dev:checks.sara-fresh
-  dev:checks.sara-gap
-  dev:checks.sara-new
-  dev:checks.term-avoid
-  dev:checks.test-doc-map
+  # 以下は dev/flake-module.nix が定義する。
+  checks.link-text
+  checks.okf-frontmatter
+  checks.okf-index
+  checks.risk-matrix
+  checks.sara-fresh
+  checks.sara-gap
+  checks.sara-new
+  checks.term-avoid
+  checks.test-doc-map
 )
 
 # flakeModule 由来（flake ファイルに `checks.<name> =` の定義行が無い）check。
@@ -130,7 +131,7 @@ fi
 
 # --- 列挙（テスト名粒度・--full のみ） ---------------------------------------
 
-require_commands "test-inventory.sh --full（nix develop ./dev から実行する）" go nix jq || exit 1
+require_commands "test-inventory.sh --full（nix develop から実行する）" go nix jq || exit 1
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -187,13 +188,12 @@ while IFS= read -r name; do
 done < "$work/go-names" > "$work/go-rows"
 
 # nix-unit: 各ファイルを `{ lib, layat }` で直接 import して attrNames を採る。
-# getFlake のため --impure が要る。
+# カレントの相対パスを読むため --impure が要る。
 : > "$work/nix-unit-rows"
 while IFS= read -r file; do
   names=$(nix eval --impure --json --expr "
     let
-      flake = builtins.getFlake (builtins.toString ./.);
-      lib = flake.inputs.nixpkgs.lib;
+      lib = (import ./.tack).nixpkgs.lib;
       layat = import ./lib;
     in
     builtins.attrNames (import ./$file { inherit lib layat; })

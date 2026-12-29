@@ -153,15 +153,28 @@ experimental-features = nix-command flakes"
 	e2e_log "work=$E2E_WORK home=$HOME state=$XDG_STATE_HOME"
 }
 
+# .tack/pins.lock.json が固定した pin を flake input の URL（rev と narHash 付き）で出力する。
+e2e_pin_url() { # $1: pin 名
+	jq -r --arg name "$1" '.[$name]
+		| "github:\(.owner)/\(.repo)/\(.rev)?narHash=\(.narHash | @uri)"' "$REPO_ROOT/.tack/pins.lock.json"
+}
+
 # fixture flake の inputs 定義を出力する（layat を REPO_ROOT の path: input で参照し、
-# nixpkgs / home-manager は layat の flake.lock pin に follows させてオフライン評価する）。
-# 引数: $1 = 追加 input 行（任意・例: home-manager follows）
+# 他の input は layat の tack の pin と同じ rev に固定する）。
+# 引数: $1 = 追加 input（任意・with-hm / with-flake-parts）
 e2e_flake_inputs() {
 	printf '  inputs.layat.url = "path:%s";\n' "$REPO_ROOT"
-	printf '  inputs.nixpkgs.follows = "layat/nixpkgs";\n'
-	if [ "${1:-}" = "with-hm" ]; then
-		printf '  inputs.home-manager.follows = "layat/home-manager";\n'
-	fi
+	printf '  inputs.nixpkgs.url = "%s";\n' "$(e2e_pin_url nixpkgs)"
+	case "${1:-}" in
+	with-hm)
+		printf '  inputs.home-manager.url = "%s";\n' "$(e2e_pin_url home-manager)"
+		printf '  inputs.home-manager.inputs.nixpkgs.follows = "nixpkgs";\n'
+		;;
+	with-flake-parts)
+		printf '  inputs.flake-parts.url = "%s";\n' "$(e2e_pin_url flake-parts)"
+		printf '  inputs.flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";\n'
+		;;
+	esac
 }
 
 # layat を実行する（dirty git tree 警告など stderr ノイズは通すが、結果はアサーションで判定）。
@@ -202,8 +215,8 @@ e2e_root_init() {
 # e2e_root_init が解決した root ランナー越しに任意のコマンドを実行する。
 e2e_as_root() { "${_E2E_ROOT_RUNNER[@]}" "$@"; }
 
-# legacy（shell.nix / default.nix）シナリオ用: flake.lock がピン留めした nixpkgs の store path を
-# NIX_PATH にエクスポートする。使い捨ての probe flake で他 fixture と同じ pin を offline で解決する。
+# legacy（shell.nix / default.nix）シナリオ用: tack がピン留めした nixpkgs の store path を
+# NIX_PATH にエクスポートする。使い捨ての probe flake で他 fixture と同じ pin を解決する。
 e2e_pin_nix_path() {
 	local probe="$E2E_WORK/nixpkgs-probe"
 	mkdir -p "$probe"

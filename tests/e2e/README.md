@@ -11,7 +11,7 @@
 
 ```bash
 # CI（ubuntu-latest）と同じ起動方法。ci devShell が layat / git / jq / coreutils を提供する。
-nix develop '.?dir=dev#ci' -c tests/e2e/run.sh
+nix develop .#ci -c tests/e2e/run.sh
 ```
 
 `run.sh` は `scenarios/*.sh` を辞書順に独立プロセスで実行し、1 つでも失敗すれば非ゼロ終了する。
@@ -20,8 +20,8 @@ profile / home を汚さない（`tests/e2e/lib.sh` の `e2e_isolate`）。`prun
 走査する system 基底（→ [profile の基底ディレクトリをモードで切り替える](../../docs/adr/profile-base-directory-per-mode.md), [profile は解決済み root の roothash でキーする](../../docs/adr/profile-keyed-by-roothash-of-resolved-root.md), [prune は system 基底も走査し、権限の無い系列を見送る](../../docs/adr/prune-scans-system-base-skips-unpermitted.md)）は絶対パスで `$HOME` の差し替えでは動かないため、
 `e2e_isolate` が `LAYAT_SYSTEM_PROFILE_BASE` で隔離先へ向ける（→ `cmd/layat/prune.go`）。偽 src は fixture flake
 ディレクトリ内の相対パス（eval 時に store へコピー）か、out-of-store 用の live ディレクトリで用意する。
-fixture flake は `layat` を `path:<repo>` input で参照し、`nixpkgs` / `home-manager` は layat の
-`flake.lock` pin に `follows` させてオフライン評価する。
+fixture flake は `layat` を `path:<repo>` input で参照し、`nixpkgs` / `home-manager` /
+`flake-parts` は `.tack/pins.lock.json` から読んだ layat と同じ rev に固定する。
 
 ## シナリオ範囲
 

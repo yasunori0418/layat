@@ -2,8 +2,8 @@
 # OKF の index.md（dev/scripts/okf-index.sh の生成物）の契約テスト。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c dev/tests/okf-index.sh   # devShell / CI から直接
-#   nix flake check ./dev                                     # checks.okf-index 経由
+#   nix develop .#sara -c dev/tests/okf-index.sh   # devShell / CI から直接
+#   nix flake check   # checks.okf-index 経由
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail
@@ -18,7 +18,7 @@ fault() {
 # shellcheck source=dev/scripts/lib-testdoc.sh
 . "$(dirname "$0")/../scripts/lib-testdoc.sh"
 
-require_commands "okf-index.sh（nix develop '.?dir=dev#sara' から実行する）" sara jq git || exit 1
+require_commands "okf-index.sh（nix develop .#sara から実行する）" sara jq git || exit 1
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
 generator="$script_dir/../scripts/okf-index.sh"

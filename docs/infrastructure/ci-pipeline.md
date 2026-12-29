@@ -14,7 +14,7 @@ satisfies:
   - "QA-d028e302-8262-428c-9030-98d46b4b0cd3"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T17:07:30+09:00"
+  at: "2026-12-29T18:25:09+09:00"
 ---
 # CI パイプライン（flake check の os×system マトリクスと E2E ジョブ）
 
@@ -33,7 +33,7 @@ GitHub Actions 上の `test.yml` のうち、**flake check と E2E の系統**�
 | ジョブ | 内容 | 実行環境 |
 |---|---|---|
 | `changes` | 変更検出。後続ジョブの実行条件を outputs で返す | `ubuntu-latest` |
-| `flake-check` | `nix flake check -L`（lib のテストと engine の Go check を集約） | os×system の 3 環境マトリクス |
+| `flake-check` | `nix flake check -L`（lib のテスト・engine の Go check・`dev/tests/` の契約テストを集約） | os×system の 3 環境マトリクス |
 | `go-coverage` | `nix build` の checkPhase が出す coverprofile を Job Summary へ表示する。計測のみで、閾値による不合格判定を持たない（他 PR とのマージ順依存を避けるため） | `ubuntu-latest` |
 | `e2e` | CI 用 devShell から E2E ハーネスを実行し、フィクスチャへ `layat apply` して FS / nix profile / rollback をアサートする | `ubuntu-latest` |
 | `test-doc-matrix` | `dev/scripts/test-doc-matrix.sh` でテスト資産 ⇔ CASE ⇔ TC ⇔ RISK の対応表を生成し、Job Summary へ出力 + artifact へアップロードする | `ubuntu-latest` |
@@ -48,6 +48,9 @@ Job Summary への出力はそのついでの表示手段で、サイズ上限�
 マトリクスは `ubuntu-latest`=x86_64-linux / `ubuntu-24.04-arm`=aarch64-linux /
 `macos-latest`=aarch64-darwin の 3 環境。x86_64-darwin は GitHub ホストの標準ランナーが
 乏しいため CI 対象外で、`perSystem` の 4 system 定義は残したまま検証対象を 3 環境に絞る。
+
+`checks.nix-unit` は sandbox の中で flake を評価し直す。flake の inputs が無く依存を
+`--override-input` で渡せないため、この check だけネットワークを許可し、tack が pin を取得する。
 
 Go の check（go-vet / golangci-lint）は `CGO_ENABLED=0` のピュア Go で実行する。layat は
 cgo 未使用のため、サンドボックスに C コンパイラを持ち込まずに静的解析を実行できる。
@@ -70,9 +73,9 @@ composite action は `uses: $/.github/actions/<name>` で参照する。版タ�
 
 その先のコマンド実行は 2 通りに分かれる。`flake-check` と `go-coverage` は `nix flake check -L` /
 `nix build` をそのまま実行し、`e2e` と `test-doc-matrix` は devShell 経由でスクリプトを実行する。
-`e2e` は `nix develop '.?dir=dev#ci' -c tests/e2e/run.sh`。ハーネスは `layat` / `git` / `jq` /
+`e2e` は `nix develop .#ci -c tests/e2e/run.sh`。ハーネスは `layat` / `git` / `jq` /
 `outturn-validate` など複数のツールと検証用の環境変数を必要とするため、それらを揃える CI 用
-devShell を挟む。`test-doc-matrix` は `nix develop ./dev` の既定 devShell — 生成に go と jq /
+devShell を挟む。`test-doc-matrix` は `nix develop` の既定 devShell — 生成に go と jq /
 yq-go と sara が同時に要り、`sara` ジョブが使う軽量な `sara` devShell では足りない。
 
 ## トリガと変更検出
@@ -131,7 +134,8 @@ E2E をコンテナで回す案（`pkgs.dockerTools` によるテストイメー
 
 ## 出典
 
-[CI の nix は install-nix-action で入れ、setup-nix composite action にまとめる](../adr/ci-nix-via-install-nix-action-and-setup-nix.md)、[CI の外部 action は actions.lock で固定し、uses には semver タグを書く](../adr/ci-actions-pinned-by-actions-lock.md)、[CI シェルは dev/flake.nix に公開する](../adr/ci-shell-in-dev-flake.md)、
+[CI の nix は install-nix-action で入れ、setup-nix composite action にまとめる](../adr/ci-nix-via-install-nix-action-and-setup-nix.md)、[CI の外部 action は actions.lock で固定し、uses には semver タグを書く](../adr/ci-actions-pinned-by-actions-lock.md)、[開発環境と CI シェルを dev/flake-module.nix に置き、partition で分ける](../adr/dev-environment-in-flake-partition.md)、
+[flake の依存を tack で固定し、flake の inputs を持たない](../adr/flake-dependencies-pinned-with-tack.md)、
 [テストを sandbox 可否で flake check と E2E に分ける](../adr/test-strategy-layers.md)、[キャッシュは 3 system の matrix ビルドで投入する](../adr/ci-cache-via-matrix-build.md)、
 [flake check を 3 環境の os×system matrix で回す](../adr/flake-check-os-system-matrix.md)、[テスト系の CI を pull_request と workflow_dispatch で起動する](../adr/ci-triggers-pull-request-and-dispatch.md)、
 [変更検出で nix を回さない PR の必須の確認を skip で通す](../adr/change-detection-gates-ci-jobs.md)、[Go の静的解析を CGO_ENABLED=0 で行う](../adr/go-checks-without-cgo.md)。

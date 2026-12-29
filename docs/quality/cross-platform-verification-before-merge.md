@@ -30,7 +30,7 @@ specification_ja: |
   変更は検証の実行自体を省いてもよいが、それによってマージ不能になってはならない。
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T17:07:30+09:00"
+  at: "2026-12-29T18:25:09+09:00"
 ---
 # マージ前の自動検証を必須にし、プラットフォーム差が出る層は全プラットフォームで通す
 
@@ -65,7 +65,7 @@ layat は複数の OS / system で動くことを主張するツールであり�
 
 ## 出典
 
-[CI の nix インストーラは cryoflow 踏襲](../adr/ci-nix-installer-cryoflow.md)、[CI シェルは dev/flake.nix に公開する](../adr/ci-shell-in-dev-flake.md)、
+[CI の nix インストーラは cryoflow 踏襲](../adr/ci-nix-installer-cryoflow.md)、[開発環境と CI シェルを dev/flake-module.nix に置き、partition で分ける](../adr/dev-environment-in-flake-partition.md)、
 [テストを sandbox 可否で flake check と E2E に分ける](../adr/test-strategy-layers.md)、[キャッシュは 3 system の matrix ビルドで投入する](../adr/ci-cache-via-matrix-build.md)、
 [flake check を 3 環境の os×system matrix で回す](../adr/flake-check-os-system-matrix.md)、[テスト系の CI を pull_request と workflow_dispatch で起動する](../adr/ci-triggers-pull-request-and-dispatch.md)、
 [変更検出で nix を回さない PR の必須の確認を skip で通す](../adr/change-detection-gates-ci-jobs.md)、[Go の静的解析を CGO_ENABLED=0 で行う](../adr/go-checks-without-cgo.md)、

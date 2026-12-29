@@ -1,8 +1,8 @@
 # layat の dogfood config。perSystem.layat.skills へ mattpocock/skills と dev/skills/ の manifest を宣言する。
-# `layat apply skills -f <dev flake>` で各 skill を .claude/skills/<name> へ配置する。
+# `layat apply skills -f <リポジトリのルート>` で各 skill を .claude/skills/<name> へ配置する。
 { inputs, ... }:
 let
-  layatLib = inputs.root.lib;
+  layatLib = import ../lib;
 
   # 展開する skill（mattpocock/skills の skills/ 配下の相対パス）。
   skillSubpaths = [
@@ -15,7 +15,9 @@ let
     map (p: {
       name = ".claude/skills/${baseNameOf p}";
       value = {
-        src = inputs.matt-skills;
+        # tack の type = "fetch" の pin は store path の文字列になる。layat の src は文字列を
+        # 受け付けないため、flake input と同じ形に包む。
+        src.outPath = inputs.matt-skills;
         subpath = "skills/${p}";
       };
     }) skillSubpaths

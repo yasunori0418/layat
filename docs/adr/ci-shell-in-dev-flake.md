@@ -3,7 +3,7 @@ id: "ADR-b07bbe19-b8a7-4401-98b0-5ccaf798ad05"
 type: adr
 name: "CI シェルは dev/flake.nix に公開する"
 section: ci-release-docs
-status: stable
+status: deprecated
 origin: "参照: https://github.com/yasunori0418/cryoflow の CI 構成（同一メンテナの実績構成）。ADR-0012 §2 を書き直した"
 justifies:
   - "INF-d1230e1f-8ba8-49d8-8386-409bfbb7dd27"
@@ -13,7 +13,11 @@ generated:
 ---
 # CI シェルは dev/flake.nix に公開する
 
-- ステータス: stable
+> **廃止（2026-12-29）**: 本 ADR の決定は次の後継へ移った。以下の本文は当時の記録として読む。
+>
+> - 全体（CI シェルを置く場所を `dev/flake-module.nix` に変えた） → [開発環境と CI シェルを dev/flake-module.nix に置き、partition で分ける](dev-environment-in-flake-partition.md)
+
+- ステータス: deprecated
 - 日付: 2026-11-01
 - 起点: 参照: https://github.com/yasunori0418/cryoflow の CI 構成（同一メンテナの実績構成）。ADR-0012 §2 を書き直した
 

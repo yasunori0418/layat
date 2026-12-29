@@ -2,8 +2,8 @@
 # OKF 互換の入れ子キー（generated / verified / sources）と stale_after の形を frontmatter から確かめる。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c dev/tests/okf-frontmatter.sh   # devShell / CI から直接
-#   nix flake check ./dev                                           # checks.okf-frontmatter 経由
+#   nix develop .#sara -c dev/tests/okf-frontmatter.sh   # devShell / CI から直接
+#   nix flake check   # checks.okf-frontmatter 経由
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail
@@ -21,7 +21,7 @@ fault() {
 # shellcheck source=dev/scripts/lib-testdoc.sh
 . "$(dirname "$0")/../scripts/lib-testdoc.sh"
 
-require_commands "okf-frontmatter.sh（nix develop '.?dir=dev#sara' から実行する）" yq jq awk date || exit 1
+require_commands "okf-frontmatter.sh（nix develop .#sara から実行する）" yq jq awk date || exit 1
 require_yq_go okf-frontmatter.sh || exit 1
 
 cd "$(testdoc_repo_root)" || exit 1

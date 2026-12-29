@@ -10,8 +10,8 @@ on:
       - "**.go"
       - "go.mod"
       - "go.sum"
-      - "flake.lock"
-      - "dev/flake.lock"
+      - ".tack/pins.toml"
+      - ".tack/pins.lock.json"
       - "VERSION"
   workflow_dispatch:
 

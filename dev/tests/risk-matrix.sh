@@ -2,8 +2,8 @@
 # docs/risks/*.md の level が likelihood × impact のマトリクス（dev/tests/risk-matrix.tsv）と一致するかの契約テスト。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c dev/tests/risk-matrix.sh   # devShell / CI から直接
-#   nix flake check ./dev                                       # checks.risk-matrix 経由
+#   nix develop .#sara -c dev/tests/risk-matrix.sh   # devShell / CI から直接
+#   nix flake check   # checks.risk-matrix 経由
 #
 # enum の妥当性は sara check が見る。ここは 3 フィールドの関係だけを見て、値が引けなければ FAIL にする。
 
@@ -20,7 +20,7 @@ fault() {
 # shellcheck source=dev/scripts/lib-testdoc.sh
 . "$(dirname "$0")/../scripts/lib-testdoc.sh"
 
-require_commands "risk-matrix.sh（nix develop '.?dir=dev#sara' から実行する）" yq || exit 1
+require_commands "risk-matrix.sh（nix develop .#sara から実行する）" yq || exit 1
 require_yq_go risk-matrix.sh || exit 1
 
 # 走査基点をリポジトリルートへ解決する。git 管理外ではカレントを返す。
