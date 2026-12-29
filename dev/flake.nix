@@ -13,11 +13,8 @@
     };
 
     # outturn エンベロープの E2E 適合検証キット（outturn-validate CLI + id-vectors）。
-    outturn = {
-      url = "github:yasunori0418/outturn";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
-    };
+    # outturn は依存を tack で固定し flake の inputs を持たないため、follows は掛けない。
+    outturn.url = "github:yasunori0418/outturn";
 
     # 個人 NUR。devShell に sara を載せるために引く。nixpkgs を follows で寄せず、
     # yasunori0418.cachix.org にあるビルド済み store path をそのまま使う。
