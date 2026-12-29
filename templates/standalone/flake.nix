@@ -4,11 +4,9 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # The layat library / CLI. Make nixpkgs follow to align the pkgs that mkManifest uses.
-    layat = {
-      url = "github:yasunori0418/layat";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # The layat library / CLI. Both come from this one input, so their schemaVersion always matches.
+    # layat pins its own nixpkgs and has no flake inputs, so `inputs.nixpkgs.follows` has no effect on it.
+    layat.url = "github:yasunori0418/layat";
 
     # In practice, declare the "git repository you want to place" as a flake = false input,
     # and swap the src of the entries below to this input (add me):
