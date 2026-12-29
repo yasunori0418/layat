@@ -106,7 +106,7 @@ layat init project      # projectRoot の例 ＋ devShell 配線 ＋ .gitignore 
 ```nix
 # flake.nix — リポジトリ進入時に、フェッチ済み store パスから .claude/skills/nix を配置する
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   inputs.layat.url    = "github:yasunori0418/layat";
 
   inputs.claude-skills.url   = "github:someone/claude-skills";

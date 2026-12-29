@@ -133,7 +133,7 @@ at arbitrary in-repo paths, kicked from a devShell.
 ```nix
 # flake.nix — entering the repo places .claude/skills/nix from a fetched store path
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   inputs.layat.url    = "github:yasunori0418/layat";
 
   inputs.claude-skills.url   = "github:someone/claude-skills";

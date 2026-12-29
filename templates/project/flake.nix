@@ -2,7 +2,7 @@
   description = "layat project config: symlink / copy fetched git repositories under the repo";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     # The layat library / CLI. Both come from this one input, so their schemaVersion always matches.
     # layat pins its own nixpkgs and has no flake inputs, so `inputs.nixpkgs.follows` has no effect on it.
