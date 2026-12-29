@@ -92,9 +92,9 @@
     "type": "github",
     "owner": "yasunori0418",
     "repo": "nur-packages",
-    "rev": "3eb596c8162dd0209d124f03b0d8b04a7020ca72",
-    "narHash": "sha256-HGe1I7ll175ROE+4Qtv7Qaz9GUOfip7PdG51wBlBfbU=",
-    "lastModified": 1798468359,
+    "rev": "429669474875c926b7b71ae5f24d480da3fe1c70",
+    "narHash": "sha256-Dufd48CLdoxXg3w3dbDA5qykLBi8cxE4OpQXmIaK92E=",
+    "lastModified": 1798536725,
     "public": true
   },
   "outturn": {
