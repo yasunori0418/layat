@@ -2,8 +2,8 @@
 # sara-gap（グラフ未カバーの 7 節と到達率の列挙コマンド）の検証。fixture に実物の docs/model.yaml を重ねる。
 #
 # 実行:
-#   nix develop ./dev -c dev/tests/sara-gap.sh   # devShell から直接
-#   nix flake check ./dev                         # checks.sara-gap 経由
+#   nix develop -c dev/tests/sara-gap.sh   # devShell から直接
+#   nix flake check   # checks.sara-gap 経由
 set -uo pipefail
 
 fail=0

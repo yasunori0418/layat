@@ -2,8 +2,8 @@
 # sara-new（sara new を包む item 起票ラッパー）の検証。
 #
 # 実行:
-#   nix develop ./dev -c dev/tests/sara-new.sh   # devShell から直接
-#   nix flake check ./dev                         # checks.sara-new 経由
+#   nix develop -c dev/tests/sara-new.sh   # devShell から直接
+#   nix flake check   # checks.sara-new 経由
 set -uo pipefail
 
 fail=0

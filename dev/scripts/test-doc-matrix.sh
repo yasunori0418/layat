@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # テスト資産 ⇔ CASE ⇔ TC ⇔ RISK の対応表を Markdown で生成する（出力パス省略時は stdout）。
 #
-#   nix develop ./dev -c dev/scripts/test-doc-matrix.sh [出力パス]
+#   nix develop -c dev/scripts/test-doc-matrix.sh [出力パス]
 #
 # 入力は test-inventory.sh --full・sara report matrix・CASE の resource・区分表と除外リストの TSV。
 # 区分（docs/test/<区分>/）ごとに、行 = テスト資産、列 = CASE / TC / 上流 RISK の表を出す。
@@ -22,7 +22,7 @@ out=${1-}
 # shellcheck source=dev/scripts/lib-testdoc.sh
 . "$(dirname "$0")/lib-testdoc.sh"
 
-require_commands "test-doc-matrix.sh（nix develop ./dev から実行する）" yq jq git sara || exit 1
+require_commands "test-doc-matrix.sh（nix develop から実行する）" yq jq git sara || exit 1
 require_yq_go test-doc-matrix.sh || exit 1
 
 cd "$(testdoc_repo_root)" || exit 1

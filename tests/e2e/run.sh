@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 非 NixOS E2E ハーネスのオーケストレータ。`nix develop '.?dir=dev#ci' -c tests/e2e/run.sh` で起動する。
+# 非 NixOS E2E ハーネスのオーケストレータ。`nix develop .#ci -c tests/e2e/run.sh` で起動する。
 # scenarios/*.sh を辞書順に各々独立プロセスで実行し、1 つでも失敗すれば非ゼロ終了する。
 set -uo pipefail
 

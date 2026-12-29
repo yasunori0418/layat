@@ -617,7 +617,7 @@ item のほかに、次の 2 種類の文書がある。
 item はグラフを成す(型と関係の定義は `docs/model.yaml`)。辿るには devShell の `sara` を使う。
 
 ```bash
-nix develop ./dev --command sara check    # グラフ全体の検証
+nix develop --command sara check    # グラフ全体の検証
 ```
 
 グラフの検索(フル ID を取る `sara query`)は `CLAUDE.md` の「item を辿る（`sara query`）」節を参照。

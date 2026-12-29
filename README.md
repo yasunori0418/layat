@@ -771,7 +771,7 @@ Items form a graph (`docs/model.yaml` defines the types and relations), traverse
 from the devShell:
 
 ```bash
-nix develop ./dev --command sara check    # validate the whole graph
+nix develop --command sara check    # validate the whole graph
 ```
 
 For querying the graph (`sara query`, which takes a full ID) see the "item を辿る（`sara query`）" section of `CLAUDE.md`.

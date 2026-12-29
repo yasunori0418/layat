@@ -2,8 +2,8 @@
 # テストコード ⇔ テストドキュメント（CASE）対応の契約テスト。go test も nix eval も呼ばない。
 #
 # 実行:
-#   nix develop '.?dir=dev#sara' -c dev/tests/test-doc-map.sh   # devShell / CI から直接
-#   nix flake check ./dev                                        # checks.test-doc-map 経由
+#   nix develop .#sara -c dev/tests/test-doc-map.sh   # devShell / CI から直接
+#   nix flake check   # checks.test-doc-map 経由
 
 # 1 回の実行で全失敗を報告するため -e は使わない。
 set -uo pipefail
@@ -18,7 +18,7 @@ fault() {
 # shellcheck source=dev/scripts/lib-testdoc.sh
 . "$(dirname "$0")/../scripts/lib-testdoc.sh"
 
-require_commands "test-doc-map.sh（nix develop '.?dir=dev#sara' から実行する）" yq git || exit 1
+require_commands "test-doc-map.sh（nix develop .#sara から実行する）" yq git || exit 1
 require_yq_go test-doc-map.sh || exit 1
 
 cd "$(testdoc_repo_root)" || exit 1
@@ -258,9 +258,9 @@ extract_checks() {
 }
 
 {
-  extract_checks flake.nix | sed 's|^|checks.|'
-  extract_checks dev/flake.nix | sed 's|^|dev:checks.|'
-} | LC_ALL=C sort -u > "$work/defined-checks"
+  extract_checks flake.nix
+  extract_checks dev/flake-module.nix
+} | sed 's|^|checks.|' | LC_ALL=C sort -u > "$work/defined-checks"
 
 if [ ! -s "$work/defined-checks" ]; then
   fault "静的リスト: flake ファイルから checks 定義を 1 件も抽出できなかった（grep の前提が崩れた）"

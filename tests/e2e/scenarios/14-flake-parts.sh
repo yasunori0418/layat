@@ -12,8 +12,7 @@ echo "AAA" >"$PROJ/srcrepo/a/file"
 
 cat >"$PROJ/flake.nix" <<EOF
 {
-$(e2e_flake_inputs)
-  inputs.flake-parts.follows = "layat/flake-parts";
+$(e2e_flake_inputs with-flake-parts)
   outputs = inputs@{ flake-parts, layat, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [ layat.flakeModules.default ];

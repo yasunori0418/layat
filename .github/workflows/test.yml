@@ -102,9 +102,9 @@ jobs:
             relevant:
               - 'docs/**'
               - 'sara.toml'
-              - 'dev/flake.nix'
+              - 'dev/flake-module.nix'
               # Pins sara and the nixpkgs behind the dev wrappers.
-              - 'dev/flake.lock'
+              - '.tack/**'
               - 'dev/tests/**'
               - 'dev/scripts/**'
               - '.github/workflows/test.yml'
@@ -138,32 +138,32 @@ jobs:
       # dedicated `sara` devShell avoids building layat.
       - name: Run sara check
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c sara check
+        run: nix develop .#sara -c sara check
 
-      # The test-code ⇔ CASE mapping contract (purely static). `checks.test-doc-map`
-      # lives in the dev flake, which the root flake-check does not reach.
+      # The test-code ⇔ CASE mapping contract (purely static). The same script
+      # also runs as `checks.test-doc-map`, but flake-check is skipped on docs-only PRs.
       - name: Run test-doc-map contract test
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c dev/tests/test-doc-map.sh
+        run: nix develop .#sara -c dev/tests/test-doc-map.sh
 
       # The level derivation contract for risk items: `level` must equal the
       # matrix cell of `likelihood` × `impact`.
       - name: Run risk-matrix contract test
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c dev/tests/risk-matrix.sh
+        run: nix develop .#sara -c dev/tests/risk-matrix.sh
 
       # The gap enumeration contract for sara-gap, run against a self-contained
       # fixture rather than the live graph.
       - name: Run sara-gap contract test
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c dev/tests/sara-gap.sh
+        run: nix develop .#sara -c dev/tests/sara-gap.sh
 
       # The stale-item, missing `generated` update, and high-risk verification
       # enumeration contract for sara-fresh, run against a graph the test builds
       # in a temporary directory.
       - name: Run sara-fresh contract test
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c dev/tests/sara-fresh.sh
+        run: nix develop .#sara -c dev/tests/sara-fresh.sh
 
       # Lists stale items, missing `generated` updates (pull_request only, against
       # the base branch) and high risks without a human `verified`, to the log and
@@ -179,7 +179,7 @@ jobs:
           fi
           out="$RUNNER_TEMP/sara-fresh.txt"
           status=0
-          nix develop '.?dir=dev#sara' -c sara-fresh "${args[@]}" >"$out" || status=$?
+          nix develop .#sara -c sara-fresh "${args[@]}" >"$out" || status=$?
           cat "$out"
           if [ "$status" -gt 1 ] || ! grep -q '^## ' "$out"; then
             echo "::error::sara-fresh failed (exit $status)"
@@ -197,36 +197,36 @@ jobs:
       # that enforces the <slug>.md filename convention.
       - name: Run sara-new contract test
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c dev/tests/sara-new.sh
+        run: nix develop .#sara -c dev/tests/sara-new.sh
 
       # Every ADR pointed to by supersedes is deprecated. Reads frontmatter only.
       - name: Run adr-supersede contract test
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c dev/tests/adr-supersede.sh
+        run: nix develop .#sara -c dev/tests/adr-supersede.sh
 
       # Shape of the OKF-compatible nested keys (generated / verified / sources)
       # and stale_after in item frontmatter. Reads frontmatter only.
       - name: Run okf-frontmatter contract test
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c dev/tests/okf-frontmatter.sh
+        run: nix develop .#sara -c dev/tests/okf-frontmatter.sh
 
       # The committed OKF index.md files under docs/ must match what
       # dev/scripts/okf-index.sh generates from the sara graph.
       - name: Run okf-index contract test
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c dev/tests/okf-index.sh
+        run: nix develop .#sara -c dev/tests/okf-index.sh
 
       # Spellings listed under `avoid` in ubiquitous_term items must not appear in
       # the prose of docs/, README.md, README.ja.md or CLAUDE.md (textlint + prh).
       - name: Run term-avoid contract test
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c dev/tests/term-avoid.sh
+        run: nix develop .#sara -c dev/tests/term-avoid.sh
 
       # Link text, frontmatter `name` and H1 must not carry bare tags, and a link
       # must not be followed or wrapped by its own name.
       - name: Run link-text contract test
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop '.?dir=dev#sara' -c dev/tests/link-text.sh
+        run: nix develop .#sara -c dev/tests/link-text.sh
 
   e2e:
     needs: changes
@@ -243,7 +243,7 @@ jobs:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Run E2E harness
-        run: nix develop '.?dir=dev#ci' -c tests/e2e/run.sh
+        run: nix develop .#ci -c tests/e2e/run.sh
 
   test-doc-matrix:
     # Generates the test-code ⇔ CASE ⇔ TC ⇔ RISK correspondence table and uploads
@@ -266,8 +266,7 @@ jobs:
               - 'dev/scripts/**'
               - 'dev/tests/test-categories.tsv'
               - 'dev/tests/test-doc-exclusions.tsv'
-              - 'dev/flake.nix'
-              - 'dev/flake.lock'
+              - 'dev/flake-module.nix'
               - '.github/workflows/test.yml'
               - 'docs/test/**'
               - 'docs/risks/**'
@@ -280,8 +279,8 @@ jobs:
               - 'go.mod'
               - 'go.sum'
               - 'lib/**'
-              # nix-unit の名前採取は getFlake → inputs.nixpkgs.lib を経由する。
-              - 'flake.lock'
+              # nix-unit の名前採取は .tack の nixpkgs の lib を使う。
+              - '.tack/**'
 
       - name: Setup Nix
         if: steps.filter.outputs.relevant != 'false'
@@ -292,7 +291,7 @@ jobs:
       # The default dev devShell, not `sara`: generation needs go + jq + yq-go + sara.
       - name: Generate correspondence table
         if: steps.filter.outputs.relevant != 'false'
-        run: nix develop ./dev -c dev/scripts/test-doc-matrix.sh test-doc-matrix.md
+        run: nix develop -c dev/scripts/test-doc-matrix.sh test-doc-matrix.md
 
       # GITHUB_STEP_SUMMARY discards summaries past 1 MiB, so an oversized table
       # falls back to a pointer at the artifact.

@@ -17,48 +17,22 @@
     ];
   };
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-parts = {
-      url = "github:hercules-ci/flake-parts";
-      # nix-unit の flake-parts モジュールは nixpkgs-lib follows を要求する。
-      inputs.nixpkgs-lib.follows = "nixpkgs";
-    };
-    treefmt-nix = {
-      url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # checks.hm-module 専用。lib/ は home-manager に依存しない。
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # checks.darwin-module 専用。lib/ もモジュール本体も nix-darwin に依存しない。
-    nix-darwin = {
-      url = "github:nix-darwin/nix-darwin";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # lib 評価テスト。
-    nix-unit = {
-      url = "github:nix-community/nix-unit";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    haumea = {
-      url = "github:nix-community/haumea";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    namaka = {
-      url = "github:nix-community/namaka";
-      inputs.haumea.follows = "haumea";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
   outputs =
-    inputs@{ flake-parts, ... }:
+    { self, ... }:
     let
+      # 依存は flake の inputs ではなく .tack/pins.toml で管理する。
+      # _ で始まる属性と __functor は tack の管理用なので、inputs として渡さない。
+      pins = removeAttrs (import ./.tack) [
+        "_meta"
+        "_patched"
+        "__functor"
+      ];
+      # flake-parts の inputs' は引数の inputs ではなく self.inputs を読むため、self 側にも載せる。
+      inputs = pins // {
+        self = self // {
+          inputs = pins;
+        };
+      };
       # flake output（lib）とテスト入力で同一実体を共有する（self 参照を避ける）。
       layatLib = import ./lib;
       # flake / Go バイナリ共通のバージョン（VERSION の semver から末尾改行を落とす）。
@@ -70,8 +44,9 @@
         "x86_64-darwin"
       ];
     in
-    flake-parts.lib.mkFlake { inherit inputs; } {
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
+        inputs.flake-parts.flakeModules.partitions
         inputs.treefmt-nix.flakeModule
         inputs.nix-unit.modules.flake.default
         # layat output を perSystem から転置する flake-parts module。
@@ -79,6 +54,15 @@
         ./modules/flake-parts.nix
       ];
       inherit systems;
+
+      # 開発環境の出力を分け、packages・lib・モジュールの評価で dev 専用の pin を取得しないようにする。
+      partitionedAttrs = {
+        checks = "dev";
+        devShells = "dev";
+        layat = "dev";
+      };
+      partitions.dev.module = ./dev/flake-module.nix;
+
       perSystem =
         {
           config,
@@ -203,17 +187,9 @@
           checks.layat = config.packages.layat;
 
           # nix-unit: デフォルト適用・manifest 構造の不変条件をアサートする。
-          # check は sandbox 内で flake を再 import するため、全 direct input をローカルに渡す。
-          nix-unit.inputs = {
-            inherit (inputs)
-              nixpkgs
-              flake-parts
-              treefmt-nix
-              nix-unit
-              haumea
-              namaka
-              ;
-          };
+          # check は sandbox 内で flake を再 import する。flake の inputs が無く依存を --override-input で
+          # 渡せないため、tack が pin を取得できるようネットワークを許可する。
+          nix-unit.allowNetwork = true;
           nix-unit.tests = import ./tests/nix-unit.nix {
             inherit (pkgs) lib;
             layat = layatLib;

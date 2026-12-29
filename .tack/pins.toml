@@ -1,0 +1,51 @@
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+# nix-unit の flake-parts モジュールは nixpkgs-lib の follows を要求する。
+[inputs.flake-parts]
+url = "github:hercules-ci/flake-parts"
+follows = { nixpkgs-lib = "nixpkgs" }
+
+[inputs.treefmt-nix]
+url = "github:numtide/treefmt-nix"
+follows = { nixpkgs = "nixpkgs" }
+
+# checks.hm-module と E2E 専用。lib/ は home-manager に依存しない。
+[inputs.home-manager]
+url = "github:nix-community/home-manager"
+follows = { nixpkgs = "nixpkgs" }
+
+# checks.darwin-module 専用。lib/ もモジュール本体も nix-darwin に依存しない。
+[inputs.nix-darwin]
+url = "github:nix-darwin/nix-darwin"
+follows = { nixpkgs = "nixpkgs" }
+
+# lib 評価テスト。
+[inputs.nix-unit]
+url = "github:nix-community/nix-unit"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.haumea]
+url = "github:nix-community/haumea"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.namaka]
+url = "github:nix-community/namaka"
+follows = { haumea = "haumea", nixpkgs = "nixpkgs" }
+
+# 以下は開発環境（dev/flake-module.nix）だけが使う。
+
+# Claude Code 用スキル集（mattpocock/skills）。project mode の layat apply で配置するため、
+# flake として評価せずソースだけを取得する。
+[inputs.matt-skills]
+url = "github:mattpocock/skills"
+type = "fetch"
+
+# outturn エンベロープの E2E 適合検証キット（outturn-validate CLI + id-vectors）。
+[inputs.outturn]
+url = "github:yasunori0418/outturn"
+
+# 個人 NUR。devShell に sara を載せるために引く。nixpkgs を follows で寄せず、
+# yasunori0418.cachix.org にあるビルド済み store path をそのまま使う。
+[inputs.nur]
+url = "github:yasunori0418/nur-packages"

@@ -124,7 +124,7 @@ actor で埋める。本文を変えたら `generated` の `by` / `at` を更新
 
 ### item を辿る（`sara query`）
 
-`sara` は devShell 経由で使う（`nix develop ./dev --command sara ...`）。
+`sara` は devShell 経由で使う（`nix develop --command sara ...`）。
 
 ```bash
 sara check                                 # グラフ全体の検証（broken reference / duplicate ID / cycles）
@@ -147,21 +147,23 @@ rg -l REQ-2b0c2bb8-964f-4e36-a121-c6ea0d4be1c4 docs/   # `id:` で宣言して�
 nix flake check          # 評価エラー・型チェック
 nix build .#<package>    # パッケージビルド
 nix run .#<script>       # activation スクリプト実行
-nix develop ./dev --command sara check   # ドキュメントグラフの検証
-nix develop '.?dir=dev#sara' -c dev/tests/term-avoid.sh   # avoid の綴りの検出（textlint + prh）
-nix develop '.?dir=dev#sara' -c sara-fresh [--json] [--base <ref>]   # 上流より古い item・ref からの generated の更新漏れ・人の確認が無い high の risk の列挙（報告のみ）
-nix develop ./dev --command golangci-lint run ./...   # Go の lint（checks.golangci-lint と同じ版・同じ .golangci.yml）
+nix develop --command sara check   # ドキュメントグラフの検証
+nix develop .#sara -c dev/tests/term-avoid.sh   # avoid の綴りの検出（textlint + prh）
+nix develop .#sara -c sara-fresh [--json] [--base <ref>]   # 上流より古い item・ref からの generated の更新漏れ・人の確認が無い high の risk の列挙（報告のみ）
+nix develop --command golangci-lint run ./...   # Go の lint（checks.golangci-lint と同じ版・同じ .golangci.yml）
 
 # テストコード ⇔ CASE 対応（→ Issue #304）
-nix develop '.?dir=dev#sara' -c dev/tests/test-doc-map.sh   # 契約テスト（純静的・毎 PR で回る）
-nix develop ./dev -c dev/scripts/test-inventory.sh --static # テスト資産の列挙（ファイル粒度）
-nix develop ./dev -c dev/scripts/test-doc-matrix.sh out.md  # 対応表の生成（重い・CI は main push）
+nix develop .#sara -c dev/tests/test-doc-map.sh   # 契約テスト（純静的・毎 PR で回る）
+nix develop -c dev/scripts/test-inventory.sh --static # テスト資産の列挙（ファイル粒度）
+nix develop -c dev/scripts/test-doc-matrix.sh out.md  # 対応表の生成（重い・CI は main push）
 ```
 
 ## 規約
 
 - **実装フェーズ**。main ブランチへの直接コミットは禁止。作業は必ずブランチを切り、PR 経由でマージする。
-- `flake.nix` は `flake-parts.lib.mkFlake` ベース
+- `flake.nix` は `flake-parts.lib.mkFlake` ベース。開発環境の出力は `dev/flake-module.nix`（partition）に置く
+- 依存は flake の `inputs` ではなく `.tack/pins.toml` で宣言し、`tack update [<pin>]` で更新する。
+  `.tack/default.nix` は tack が生成する resolver なので編集しない
 - `lib/` は nixpkgs のみに依存する。home-manager / NixOS / nix-darwin への依存を持ち込まない
 - **ドキュメントの配置ルール・ID 規約はこのプロジェクトの規約が優先する**（→「ドキュメント」節）。
   要件は `docs/requirements/`、リスクは `docs/risks/`、テスト成果物は `docs/test/<対象>/` へ
