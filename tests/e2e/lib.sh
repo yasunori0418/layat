@@ -19,8 +19,8 @@ export LAYAT
 E2E_SYSTEM="$(nix eval --impure --raw --expr 'builtins.currentSystem')"
 export E2E_SYSTEM
 
-# 全 fixture flake が共有する systems リスト（4 system・root flake と揃える）。
-E2E_SYSTEMS='[ "x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin" ]'
+# 全 fixture flake が共有する systems リスト（root flake と揃える）。
+E2E_SYSTEMS='[ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ]'
 
 # ---- ログ / アサーション -----------------------------------------------------
 

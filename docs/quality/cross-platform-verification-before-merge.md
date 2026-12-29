@@ -30,7 +30,7 @@ specification_ja: |
   変更は検証の実行自体を省いてもよいが、それによってマージ不能になってはならない。
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T18:25:09+09:00"
+  at: "2026-12-29T19:06:49+09:00"
 ---
 # マージ前の自動検証を必須にし、プラットフォーム差が出る層は全プラットフォームで通す
 
@@ -58,8 +58,8 @@ layat は複数の OS / system で動くことを主張するツールであり�
 ただし「実走を省く」ことが「マージできなくなる」に転化してはならない — 省略の手段はこの制約と
 両立するものに限られる。
 
-「検証対象として宣言するプラットフォーム」の実体は [CI パイプライン（flake check の os×system マトリクスと E2E ジョブ）](../infrastructure/ci-pipeline.md) が持つ。これは `flake.nix` の
-`perSystem` が定義する system の集合とは一致せず、**CI で検証すると宣言した範囲**を指す。各
+「検証対象として宣言するプラットフォーム」の実体は [CI パイプライン（flake check の os×system マトリクスと E2E ジョブ）](../infrastructure/ci-pipeline.md) が持つ。`flake.nix` の
+`systems` が定義する集合ではなく、**CI で検証すると宣言した範囲**を指す。各
 テストレベルの範囲・アプローチも本 item は規定せず、何をどこまでテストするかは test_plan
 （`docs/test-plan/`）が、実装形は design が持つ。
 
@@ -67,7 +67,7 @@ layat は複数の OS / system で動くことを主張するツールであり�
 
 [CI の nix インストーラは cryoflow 踏襲](../adr/ci-nix-installer-cryoflow.md)、[開発環境と CI シェルを dev/flake-module.nix に置き、partition で分ける](../adr/dev-environment-in-flake-partition.md)、
 [テストを sandbox 可否で flake check と E2E に分ける](../adr/test-strategy-layers.md)、[キャッシュは 3 system の matrix ビルドで投入する](../adr/ci-cache-via-matrix-build.md)、
-[flake check を 3 環境の os×system matrix で回す](../adr/flake-check-os-system-matrix.md)、[テスト系の CI を pull_request と workflow_dispatch で起動する](../adr/ci-triggers-pull-request-and-dispatch.md)、
+[対応する system を 3 つにし、flake check をその全てで回す](../adr/flake-check-on-all-supported-systems.md)、[テスト系の CI を pull_request と workflow_dispatch で起動する](../adr/ci-triggers-pull-request-and-dispatch.md)、
 [変更検出で nix を回さない PR の必須の確認を skip で通す](../adr/change-detection-gates-ci-jobs.md)、[Go の静的解析を CGO_ENABLED=0 で行う](../adr/go-checks-without-cgo.md)、
 [main へのマージに macOS を除くテストの成功を必須にする](../adr/non-macos-tests-required-for-merge.md)、[main への直接 push を ruleset で禁じる](../adr/no-direct-push-to-main.md) が置いた方針を、
 基盤（INF）から分離して
