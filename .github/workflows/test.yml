@@ -193,7 +193,7 @@ jobs:
             echo '```'
           } >>"$GITHUB_STEP_SUMMARY"
 
-      # The item-creation contract for sara-new, the wrapper around `sara init`
+      # The item-creation contract for sara-new, the wrapper around `sara new`
       # that enforces the <slug>.md filename convention.
       - name: Run sara-new contract test
         if: steps.filter.outputs.relevant != 'false'

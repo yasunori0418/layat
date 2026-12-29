@@ -1,6 +1,6 @@
 # test-analyze 工程の item 本文の節構成
 
-frontmatter は `sara init` が生成する（手順は sara-docs の references/sara-cli.md、
+frontmatter は `sara new` が生成する（手順は sara-docs の references/sara-cli.md、
 フィールドの正本は `docs/model.yaml`）。ここは test_condition item の本文
 （Markdown 部分）の節構成を定める。
 
