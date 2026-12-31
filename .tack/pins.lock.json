@@ -101,9 +101,9 @@
     "type": "github",
     "owner": "yasunori0418",
     "repo": "outturn",
-    "rev": "6df811807d90fda8aa7863e36e3c33ae2da400b9",
-    "narHash": "sha256-p00XGHHMIt6YSSbFx5WvSgAZUBL/nOvx8c0fBUUVAPY=",
-    "lastModified": 1798691764,
+    "rev": "4307010215b0142eef0ec37ad0133f38f7f6bb8f",
+    "narHash": "sha256-H7jKTbg9aPCLZoTBtZPqzos/nDgib+A5pL+Y3KM4LBM=",
+    "lastModified": 1798695163,
     "public": true
   },
   "treefmt-nix": {
