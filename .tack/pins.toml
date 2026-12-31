@@ -1,3 +1,7 @@
+# tack で layat を固定する利用側から、ここの pin を上書き・省略できるようにする。
+[tack]
+recomposable = true
+
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixpkgs-unstable"
 

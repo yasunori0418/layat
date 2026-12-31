@@ -18,11 +18,14 @@
   };
 
   outputs =
-    { self, ... }:
+    { self, ... }@args:
     let
       # 依存は flake の inputs ではなく .tack/pins.toml で管理する。
+      # tack で layat を固定する利用側の follows / omit_inputs は tackOverrides として届く。
+      # 仮引数に書くと nix が flake の input とみなすため、args から取り出す。
+      tack = (import ./.tack) { overrides = args.tackOverrides or { }; };
       # _ で始まる属性と __functor は tack の管理用なので、inputs として渡さない。
-      pins = removeAttrs (import ./.tack) [
+      pins = removeAttrs tack [
         "_meta"
         "_patched"
         "__functor"
