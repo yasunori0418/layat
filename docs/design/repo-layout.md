@@ -10,7 +10,7 @@ satisfies:
   - "REQ-b74a118a-1272-44eb-944c-7725163211c6"
 generated:
   by: "claude-code/claude-opus-5-6"
-  at: "2026-12-29T18:25:09+09:00"
+  at: "2026-12-31T12:44:54+09:00"
 ---
 # リポジトリを lib / cmd / internal / templates / modules のトップレベル 5 ディレクトリへ分ける
 
@@ -19,6 +19,8 @@ generated:
 `flake.nix` を唯一の entrypoint とし、その下にトップレベル 5 ディレクトリを並置する。
 依存は flake の inputs ではなく `.tack/` で固定する
 （→ [flake の依存を tack で固定し、flake の inputs を持たない](../adr/flake-dependencies-pinned-with-tack.md)）。
+tack で layat を固定する利用側は、その pin を上書きできる
+（→ [tack の利用側から layat の pin を上書きできるようにする](../adr/tack-consumers-override-pins.md)）。
 
 ```
 <project>/
